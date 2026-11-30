@@ -22,8 +22,8 @@ export default function DevSpin({ career, onDone }) {
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center px-5 py-8 gap-6">
       <div className="text-center">
-        <div className="text-[11px] uppercase tracking-widest text-white/40">Spring · Offseason</div>
-        <h1 className="text-3xl font-black">Offseason training</h1>
+        <div className="text-[11px] uppercase tracking-widest text-white/40">July · Training Camp</div>
+        <h1 className="text-3xl font-black">Training camp</h1>
         <p className="text-white/50 text-sm mt-1 max-w-xs">{career.name}, {career.age} — how did the grind go?</p>
       </div>
 
@@ -31,7 +31,7 @@ export default function DevSpin({ career, onDone }) {
 
       {!spinning ? (
         <button onClick={spin} className="rounded-2xl px-8 py-4 font-black uppercase tracking-wider text-black bg-gradient-to-r from-emerald-500 to-teal-500 tap anim-pulse-ring">
-          🏈 Spin the training
+          🏈 Hit the practice field
         </button>
       ) : (
         <p className="text-white/40 text-sm animate-pulse">Sweat, iron and video…</p>

@@ -26,7 +26,7 @@ export default function AwardsResult({ season, onContinue }) {
 
       <div className="w-full mt-2">
         <PrimaryButton tone={season.mode === 'out' ? 'slate' : 'emerald'} onClick={onContinue}>
-          {season.mode === 'out' ? '📝 Close the season' : season.mode === 'playin' ? '🎯 Play-In' : '🏆 Off to the Playoffs'}
+          {season.mode === 'out' ? '📝 Close the season' : season.mode === 'playin' ? '🎯 Wild Card race' : '🏆 Off to the Playoffs'}
         </PrimaryButton>
       </div>
       {ordered.length > 0 && (

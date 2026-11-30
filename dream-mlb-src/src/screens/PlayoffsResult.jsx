@@ -3,7 +3,7 @@ import { teamById } from '../data/teams.js';
 
 const RESULT_LABEL = {
   out: 'Season over after 162 games',
-  playin: 'Play-In lost: no Playoffs',
+  playin: 'Wild Card race lost: no Playoffs',
 };
 
 export default function PlayoffsResult({ career, season, playinWon, onContinue }) {
@@ -37,7 +37,7 @@ export default function PlayoffsResult({ career, season, playinWon, onContinue }
 
       {season.mode === 'playin' && (
         <Chip tone={playinWon ? 'emerald' : 'rose'}>
-          {playinWon ? '🎯 Play-In survived!' : '❌ Knocked out in the Play-In'}
+          {playinWon ? '🎯 Clinched a Wild Card berth!' : '❌ Missed the Playoffs'}
         </Chip>
       )}
 
