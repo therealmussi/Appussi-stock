@@ -5,7 +5,7 @@
 // ============================================================
 
 import {
-  TEAMS, teamById, SEASON_GAMES, PLAYOFF_ROUNDS,
+  TEAMS, teamById, SEASON_GAMES, PLAYOFF_ROUNDS, CONFERENCE,
 } from '../data/teams.js';
 import {
   GAME, ARCHETYPES, ROLE_SCORING, ROLE_PASS, ROLE_REB,
@@ -288,23 +288,25 @@ function seriesWinChance(myStr, oppStr) {
   return clamp(0.5 + (myStr - oppStr) * 0.032, 0.16, 0.84);
 }
 
-function simSeries(p, stopAtSeven = false) {
+function simSeries(p, need = 4, stopAtSeven = false) {
   let mine = 0;
   let theirs = 0;
-  while (mine < 4 && theirs < 4) {
-    if (stopAtSeven && mine === 3 && theirs === 3) break;
+  while (mine < need && theirs < need) {
+    if (stopAtSeven && mine === need - 1 && theirs === need - 1) break;
     if (chance(p)) mine += 1; else theirs += 1;
   }
-  return { mine, theirs, wentSeven: mine === 3 && theirs === 3 };
+  return { mine, theirs, wentSeven: mine === need - 1 && theirs === need - 1 };
 }
 
-function playoffOpponent(str, excludeIds) {
-  const candidates = TEAMS.filter((t) => !excludeIds.has(t.id));
+function playoffOpponent(str, excludeIds, pool = TEAMS) {
+  const candidates = pool.filter((t) => !excludeIds.has(t.id));
   const ranked = candidates
     .map((t) => ({ t, dist: Math.abs(t.rating - str + jitter(2)) }))
     .sort((a, b) => a.dist - b.dist);
   return pickFrom(ranked.slice(0, 4)).t;
 }
+
+const leagueOf = (teamId) => Object.keys(CONFERENCE).find((lg) => CONFERENCE[lg].includes(teamId));
 
 export function simPlayoffs(season, career) {
   if (season.mode === 'out') {
@@ -314,20 +316,26 @@ export function simPlayoffs(season, career) {
 
   const team = teamById(season.teamId);
   const myStr = team.rating - (season.seed - 1) * 1.4 + playerBoost(career);
+  const myLeague = leagueOf(season.teamId);
+  const otherLeague = Object.keys(CONFERENCE).find((lg) => lg !== myLeague);
   const rounds = [];
   const seen = new Set([season.teamId]);
 
   for (let idx = 0; idx < PLAYOFF_ROUNDS.length; idx += 1) {
     const name = PLAYOFF_ROUNDS[idx];
     const isFinals = idx === PLAYOFF_ROUNDS.length - 1;
+    const need = idx === 0 ? 2 : 4;
     const oppSeed = isFinals ? rndInt(1, 4) : rndInt(1, idx === 0 ? 8 : 6);
     const oppStr = isFinals
       ? 91 - (oppSeed - 1) * 1.5 + jitter(2.5)
       : clamp(team.rating - (oppSeed - 1) * 1.4 + jitter(3), 62, 97);
-    const opp = playoffOpponent(oppStr, seen);
+    const pool = isFinals
+      ? CONFERENCE[otherLeague].map(teamById)
+      : (CONFERENCE[myLeague] || TEAMS.map((t) => t.id)).map(teamById);
+    const opp = playoffOpponent(oppStr, seen, pool);
     seen.add(opp.id);
     const winChance = seriesWinChance(myStr, oppStr);
-    const res = simSeries(winChance, isFinals);
+    const res = simSeries(winChance, need, isFinals);
 
     if (isFinals && res.wentSeven) {
       rounds.push({ name, oppSeed, oppTeamId: opp.id, mine: 3, theirs: 3, chance: winChance });
@@ -339,7 +347,7 @@ export function simPlayoffs(season, career) {
     }
 
     rounds.push({ name, oppSeed, oppTeamId: opp.id, mine: res.mine, theirs: res.theirs, chance: winChance });
-    if (res.theirs === 4) {
+    if (res.theirs === need) {
       season.playoffs = { result: name, rounds };
       return { season, pending: false };
     }
