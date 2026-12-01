@@ -272,3 +272,23 @@ export function randomName() {
   const l = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
   return `${f} ${l}`;
 }
+
+// ---------- Offseason: programmi estivi ----------
+
+export const OFFSEASON_PROGRAMS = [
+  {
+    id: 'trainer', icon: '🏋️', label: 'Personal trainer', tone: 'emerald',
+    desc: 'Tailored program, double sessions, no excuses.',
+    effect: 'Higher development ceiling, higher injury risk',
+  },
+  {
+    id: 'rest', icon: '🛌', label: 'Full rest', tone: 'sky',
+    desc: 'Beach, silence and zero pucks for a month.',
+    effect: 'Far fewer injuries, slower growth',
+  },
+  {
+    id: 'film', icon: '🎬', label: 'Film study', tone: 'purple',
+    desc: 'Late nights of tape and hand-drawn play sheets.',
+    effect: 'Guaranteed extra minutes next season',
+  },
+];

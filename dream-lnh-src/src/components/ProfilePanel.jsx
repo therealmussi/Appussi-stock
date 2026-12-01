@@ -1,5 +1,5 @@
 import { archetypeOf, playerAttributes, teamsWorn } from '../engine/simulationEngine.js';
-import { ROLES, roleLabel } from '../data/events.js';
+import { ROLES, AWARDS_META, roleLabel } from '../data/events.js';
 import { Crest } from './ui.jsx';
 
 const ATTR_META = [
@@ -44,6 +44,22 @@ export default function ProfilePanel({ career, onClose }) {
                   style={{ width: `${((attrs[key] - 40) / 59) * 100}%`, transitionDelay: `${i * 0.1}s` }}
                 />
               </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-5 text-[11px] uppercase tracking-widest text-white/40">Saisons</div>
+        <div className="mt-2 max-h-44 overflow-y-auto rounded-2xl border border-white/10 divide-y divide-white/5">
+          {career.seasons.map((s, i) => (
+            <div key={i} className="flex items-center gap-2 px-3 py-2 text-xs">
+              <span className="text-white/40 w-7">{s.age}a</span>
+              <Crest teamId={s.teamId} size={18} />
+              <span className="font-bold">{s.wins}-{s.losses}</span>
+              <span className="text-white/50">{s.ppg} pts/match</span>
+              <span className="ml-auto flex gap-1">
+                {s.awards.map((a) => <span key={a}>{AWARDS_META[a]?.icon}</span>)}
+                {s.ring ? <span>💍</span> : null}
+              </span>
             </div>
           ))}
         </div>

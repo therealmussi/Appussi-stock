@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Crest, Chip, Trophy } from '../components/ui.jsx';
 import { ROLES, AWARDS_META, GAME, roleLabel } from '../data/events.js';
+import { LEAGUE_NAME } from '../data/teams.js';
 
 const TONES = {
   gold: 'from-yellow-500/25 border-yellow-400/50',
@@ -18,6 +20,37 @@ export default function Career({ career, summary, onRestart }) {
   const role = ROLES.find((r) => r.id === career.roleId);
   const { verdict } = summary;
   const awards = ORDER.filter((id) => summary.trophies[id] > 0);
+
+  const moments = [];
+  const firstRing = career.seasons.find((st) => st.ring);
+  if (firstRing) moments.push({ icon: '💍', label: `First Stanley Cup at age ${firstRing.age}` });
+  const firstMvp = career.seasons.find((st) => st.awards.includes('mvp'));
+  if (firstMvp) moments.push({ icon: '🏆', label: `First MVP at age ${firstMvp.age}` });
+  const firstStar = career.seasons.find((st) => st.awards.includes('allStar'));
+  if (firstStar) moments.push({ icon: '⭐', label: `First All-Star at age ${firstStar.age}` });
+  const best = career.seasons.reduce((acc, st) => (!acc || st.ppg > acc.ppg ? st : acc), null);
+  if (best) moments.push({ icon: '🔥', label: `Best season at age ${best.age} (${best.wins}-${best.losses})` });
+
+  const shareText = `${LEAGUE_NAME} — ${career.name}
+${verdict.label} · Career Score ${summary.careerScore}
+${summary.years} seasons · ${summary.trophies.ring} titles · ${summary.trophies.mvp} MVP
+Peak OVR ${career.peakOvr}
+Teams: ${summary.teams.map((tm) => tm.id).join(', ')}`;
+
+  const [copied, setCopied] = useState(false);
+  const copyShare = () => {
+    const done = () => { setCopied(true); setTimeout(() => setCopied(false), 2000); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(shareText).then(done).catch(done);
+    else {
+      const ta = document.createElement('textarea');
+      ta.value = shareText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }
+  };
 
   return (
     <div className="min-h-dvh px-4 py-8 max-w-md mx-auto flex flex-col gap-4 pb-12">
@@ -72,6 +105,25 @@ export default function Career({ career, summary, onRestart }) {
             <Chip key={t.id} tone="slate">🏒 {t.id}</Chip>
           ))}
         </div>
+      </div>
+
+      <div className="card-glass rounded-3xl p-5">
+        <div className="text-[11px] uppercase tracking-widest text-white/40 mb-3">Key moments</div>
+        <div className="space-y-2">
+          {moments.map((m) => (
+            <div key={m.label} className="flex items-center gap-2.5 rounded-2xl bg-black/30 px-3 py-2 text-sm">
+              <span className="text-xl">{m.icon}</span>
+              <span className="text-white/80">{m.label}</span>
+            </div>
+          ))}
+          {moments.length === 0 && <p className="text-white/50 text-sm">No standout moments. Yet.</p>}
+        </div>
+        <button
+          onClick={copyShare}
+          className="w-full mt-3 rounded-2xl py-3 font-bold text-sm tap bg-white/10 border border-white/15 text-white/80"
+        >
+          {copied ? '✅ Copied!' : '📋 Copy career summary'}
+        </button>
       </div>
 
       <div className="card-glass rounded-3xl p-5">

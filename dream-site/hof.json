@@ -1,0 +1,55 @@
+{
+  "entries": [
+    {
+      "game": "nba",
+      "name": "Esempio · Leggenda delle Finals",
+      "verdict": "Hall of Famer — 4 anelli con 3 franchigie",
+      "score": 912,
+      "rings": 4,
+      "mvp": 2,
+      "seasons": 18,
+      "teams": ["BOS", "LAL", "MIA"]
+    },
+    {
+      "game": "nhl",
+      "name": "Example · Stanley Cup legend",
+      "verdict": "Hall of Famer — back-to-back Cups in Montréal",
+      "score": 878,
+      "rings": 2,
+      "mvp": 1,
+      "seasons": 16,
+      "teams": ["MTL", "TOR"]
+    },
+    {
+      "game": "lnh",
+      "name": "Exemple · Légende de la Coupe",
+      "verdict": "Temple de la renommée — deux Coupes consécutives",
+      "score": 861,
+      "rings": 2,
+      "mvp": 2,
+      "seasons": 17,
+      "teams": ["MTL", "VGK"]
+    },
+    {
+      "game": "mlb",
+      "name": "Example · Cooperstown bust",
+      "verdict": "Hall of Famer — 500 HR club, first-ballot",
+      "score": 845,
+      "rings": 2,
+      "mvp": 1,
+      "seasons": 20,
+      "teams": ["NYY", "LAD"]
+    },
+    {
+      "game": "nfl",
+      "name": "Example · Lombardi legend",
+      "verdict": "Hall of Famer — perfect season with the Dolphins",
+      "score": 833,
+      "rings": 3,
+      "mvp": 1,
+      "seasons": 15,
+      "teams": ["MIA", "KC"]
+    }
+  ],
+  "_note": "Voci dimostrative marcate 'Esempio/Example/Exemple': sostituiscile o aggiungine di nuove con una pull request (vedi README.md)."
+}
