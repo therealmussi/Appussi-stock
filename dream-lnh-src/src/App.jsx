@@ -9,6 +9,7 @@ import Create from './screens/Create.jsx';
 import DraftSpin from './screens/DraftSpin.jsx';
 import DraftResult from './screens/DraftResult.jsx';
 import DevSpin from './screens/DevSpin.jsx';
+import OffseasonChoice from './screens/OffseasonChoice.jsx';
 import DevResult from './screens/DevResult.jsx';
 import SeasonResult from './screens/SeasonResult.jsx';
 import AwardsResult from './screens/AwardsResult.jsx';
@@ -63,6 +64,8 @@ function gameRouter(state, dispatch) {
       return <DraftSpin onDone={(pick) => dispatch({ type: 'DRAFT_DONE', pick })} />;
     case 'draftResult':
       return <DraftResult career={state.career} draft={state.draft} onContinue={() => dispatch({ type: 'DRAFT_CONTINUE' })} />;
+    case 'offseason':
+      return <OffseasonChoice career={state.career} onDone={(programId) => dispatch({ type: 'OFFSEASON_DONE', programId })} />;
     case 'devSpin':
       return <DevSpin career={state.career} onDone={(outcomeId) => dispatch({ type: 'DEV_DONE', outcomeId })} />;
     case 'devResult':

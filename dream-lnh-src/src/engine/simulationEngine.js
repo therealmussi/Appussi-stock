@@ -12,7 +12,7 @@ import {
   DEV_OUTCOMES, DEV_TABLE, DEV_OUTCOME_OLD, DEV_TABLE_OLD,
   draftPickWeight, DRAFT_FLAVOR_TOP5, DRAFT_FLAVOR_TOP10, DRAFT_FLAVOR_REST,
   retireChance, SCORE_WEIGHTS, verdictFor, randomName,
-  SEASON_EVENTS, SEASON_EVENT_TABLE,
+  SEASON_EVENTS, SEASON_EVENT_TABLE, OFFSEASON_PROGRAMS,
 } from '../data/events.js';
 
 // ---------------- RNG helpers ----------------
@@ -45,18 +45,33 @@ export function weightedPick(items) {
 
 // ---------------- Carriera: creazione ----------------
 
-export function createCareer({ name, roleId, archetypeId }) {
+const DIFFICULTY_TUNING = {
+  easy: { ovrShift: 2, injuryMult: 0.6 },
+  normal: { ovrShift: 0, injuryMult: 1 },
+  hard: { ovrShift: -2, injuryMult: 1.5 },
+};
+
+const PROGRAM_TUNING = {
+  trainer: { breakout: 1.5, solid: 1.3, injury: 1.3 },
+  rest: { injury: 0.4, flat: 1.4, breakout: 0.7 },
+  film: { solid: 1.15 },
+};
+
+export function createCareer({ name, roleId, archetypeId, difficulty = 'normal' }) {
+  const diff = DIFFICULTY_TUNING[difficulty] || DIFFICULTY_TUNING.normal;
   return {
     name: name?.trim() || randomName(),
     roleId,
     archetypeId,
+    difficulty: DIFFICULTY_TUNING[difficulty] ? difficulty : 'normal',
     age: GAME.START_AGE,
-    ovr: rndInt(GAME.ROOKIE_OVR_MIN, GAME.ROOKIE_OVR_MAX),
+    ovr: clamp(rndInt(GAME.ROOKIE_OVR_MIN, GAME.ROOKIE_OVR_MAX) + diff.ovrShift, 60, 90),
     peakOvr: 0,
     teamId: null,
     contractYears: 0,
     draftPick: null,
     minutesBoost: 0,
+    offseasonProgram: null,
     jersey: rndInt(0, 99),
     retired: false,
     autoRetired: false,
@@ -137,7 +152,26 @@ export function devWheel(career) {
   else if (career.age <= 30) table = DEV_TABLE.prime;
   else if (career.age <= 33) table = DEV_TABLE_OLD;
   else table = DEV_TABLE_OLD.map((o) => ({ ...o, weight: o.id === 'injury' ? o.weight + 8 : o.weight }));
-  return table.map(resolveDevOutcome);
+
+  const diff = DIFFICULTY_TUNING[career.difficulty] || DIFFICULTY_TUNING.normal;
+  const program = PROGRAM_TUNING[career.offseasonProgram] || {};
+  return table
+    .map((row) => ({
+      ...row,
+      weight: row.weight
+        * (row.id === 'injury' ? diff.injuryMult : 1)
+        * (program[row.id] || 1),
+    }))
+    .map(resolveDevOutcome);
+}
+
+export function applyOffseasonProgram(career, programId) {
+  const program = OFFSEASON_PROGRAMS.find((p) => p.id === programId) || OFFSEASON_PROGRAMS[1];
+  career.offseasonProgram = program.id;
+  if (program.id === 'film') {
+    career.minutesBoost = clamp((career.minutesBoost || 0) + 2, -4, 9);
+  }
+  return { id: program.id, icon: program.icon, label: program.label, tone: program.tone };
 }
 
 export function applyDevelopment(career, outcomeId) {
@@ -211,6 +245,25 @@ export function simSeason(career) {
     playoffs: null,
     ring: false,
   };
+}
+
+// ---------------- Classifica attorno alla squadra del giocatore ----------------
+
+export function standingsAround(season) {
+  const ranked = TEAMS
+    .map((t) => {
+      const wins = t.id === season.teamId
+        ? season.wins
+        : clamp(Math.round(41 + (t.rating - 74) * 2.1 + jitter(6)), 17, 66);
+      return { teamId: t.id, wins, losses: SEASON_GAMES - wins, isPlayer: t.id === season.teamId };
+    })
+    .sort((a, b) => b.wins - a.wins)
+    .map((r, i) => ({ ...r, pos: i + 1 }));
+
+  const player = ranked.find((r) => r.isPlayer);
+  const top = ranked.slice(0, 5);
+  if (!top.some((r) => r.isPlayer)) top.push(player);
+  return { playerPos: player.pos, rows: top };
 }
 
 // ---------------- Play-In ----------------

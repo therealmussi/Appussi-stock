@@ -1,6 +1,6 @@
 import { useEffect, useReducer } from 'react';
 import {
-  createCareer, resolveDraft, applyDevelopment, simSeason, simPlayIn,
+  createCareer, resolveDraft, applyDevelopment, applyOffseasonProgram, simSeason, simPlayIn,
   simAwards, simPlayoffs, resolveGame7, faWheel, acceptOffer,
   checkAutoRetirement, commitTrophies, commitSeason, careerSummary,
 } from '../engine/simulationEngine.js';
@@ -15,6 +15,7 @@ export const initialState = {
   career: null,
   draft: null,
   dev: null,
+  offseason: null,
   season: null,
   pendingGame7: null,
   playinWon: null,
@@ -41,11 +42,11 @@ function loadSave() {
 }
 
 function persist(state) {
-  const { screen, career, draft, dev, season, pendingGame7, playinWon, faOffers, faResult, devDelta, autoRetire, summary } = state;
+  const { screen, career, draft, dev, offseason, season, pendingGame7, playinWon, faOffers, faResult, devDelta, autoRetire, summary } = state;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       v: SAVE_VERSION,
-      state: { screen, career, draft, dev, season, pendingGame7, playinWon, faOffers, faResult, devDelta, autoRetire, summary },
+      state: { screen, career, draft, dev, offseason, season, pendingGame7, playinWon, faOffers, faResult, devDelta, autoRetire, summary },
     }));
   } catch {
     /* storage non disponibile: il gioco continua in memoria */
@@ -92,6 +93,7 @@ function reducer(state, action) {
     case 'DEV_DONE': {
       const career = { ...state.career };
       const dev = applyDevelopment(career, action.outcomeId);
+      career.offseasonProgram = null;
       return {
         ...state, career, dev, devDelta: dev.delta, screen: 'devResult',
         fx: dev.delta >= 3 ? { kind: 'breakout', key: Date.now() } : null,
@@ -100,7 +102,7 @@ function reducer(state, action) {
 
     case 'DEV_CONTINUE': {
       const season = simSeason(state.career);
-      return { ...state, season, screen: 'seasonResult' };
+      return { ...state, season, offseason: null, screen: 'seasonResult' };
     }
 
     case 'AWARDS_DONE': {
@@ -167,7 +169,7 @@ function reducer(state, action) {
         const faOffers = faWheel(career);
         return { ...state, career, faOffers, screen: 'faSpin' };
       }
-      return { ...state, career, dev: null, devDelta: 0, season: null, screen: 'devSpin' };
+      return { ...state, career, dev: null, devDelta: 0, season: null, offseason: null, screen: 'offseason' };
     }
 
     case 'FA_DONE': {
@@ -181,7 +183,13 @@ function reducer(state, action) {
     }
 
     case 'FA_CONTINUE':
-      return { ...state, faOffers: null, faResult: null, season: null, dev: null, devDelta: 0, screen: 'devSpin' };
+      return { ...state, faOffers: null, faResult: null, season: null, dev: null, devDelta: 0, offseason: null, screen: 'offseason' };
+
+    case 'OFFSEASON_DONE': {
+      const career = { ...state.career };
+      const offseason = applyOffseasonProgram(career, action.programId);
+      return { ...state, career, offseason, screen: 'devSpin' };
+    }
 
     case 'RETIRE': {
       const career = { ...state.career, retired: true, autoRetired: state.autoRetire };

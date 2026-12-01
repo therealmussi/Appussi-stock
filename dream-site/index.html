@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dream Hall of Fame: le migliori carriere dei giocatori della suite Dream Sports (NBA, NHL, LNH, MLB, NFL)." />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Matteo Mussillon" />
+  <title>Dream Hall of Fame</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #f4f7fb;
+      background: radial-gradient(1200px 600px at 20% -10%, #2b4d7e, #10141c);
+      padding: 24px 16px 48px;
+    }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: clamp(26px, 6vw, 36px); margin: 0 0 4px; }
+    h1 span { color: #ffb703; }
+    p.lead { margin: 0 0 20px; color: #9fb0c3; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .filters button {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06);
+      color: #dbe4ee;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filters button.active { background: #ffb703; color: #10141c; border-color: #ffb703; }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(255,183,3,0.6); }
+    .card h2 { margin: 0 0 2px; font-size: 18px; }
+    .card .game { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #ffb703; }
+    .card .verdict { font-size: 14px; color: #dbe4ee; margin: 4px 0 8px; font-style: italic; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      font-size: 11px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 2px 10px;
+      color: #9fb0c3;
+    }
+    .badge.gold { color: #ffd166; border-color: rgba(255,209,102,0.5); }
+    .error { color: #f0b34b; background: rgba(240,179,75,0.08); border: 1px solid rgba(240,179,75,0.4); border-radius: 18px; padding: 16px 18px; }
+    footer { margin-top: 28px; font-size: 12px; color: #7d8ea1; }
+    footer a { color: #9fb0c3; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Dream <span>Hall of Fame</span></h1>
+    <p class="lead">Le migliori carriere della suite Dream Sports, gioco dopo gioco.</p>
+
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+
+    <footer>
+      Sviluppata da Matteo Mussillon ·
+      <a href="../">Appussi-stock</a>
+    </footer>
+  </main>
+
+  <script>
+    const GAMES = [
+      { id: 'nba', label: '🏀 Dream NBA', url: '../dream-nba/' },
+      { id: 'nhl', label: '🏒 Dream NHL', url: '../dream-nhl/' },
+      { id: 'lnh', label: '🏒 Dream LNH', url: '../dream-lnh/' },
+      { id: 'mlb', label: '⚾ Dream MLB', url: '../dream-mlb/' },
+      { id: 'nfl', label: '🏈 Dream NFL', url: '../dream-nfl/' },
+    ];
+
+    let entries = [];
+    let current = 'all';
+
+    function badge(label, cls) {
+      return '<span class="badge' + (cls ? ' ' + cls : '') + '">' + label + '</span>';
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      const rows = entries.filter((e) => current === 'all' || e.game === current);
+      if (rows.length === 0) {
+        list.innerHTML = '<div class="error">Nessuna carriera in questa categoria: aggiungine una con una pull request!</div>';
+        return;
+      }
+      list.innerHTML = rows.map((e) => {
+        const game = GAMES.find((g) => g.id === e.game);
+        const rings = e.rings ? badge('💍 ' + e.rings, 'gold') : '';
+        const mvp = e.mvp ? badge('🏆 ' + e.mvp + '× MVP') : '';
+        const seasons = badge('📅 ' + e.seasons + ' stagioni');
+        const teams = e.teams && e.teams.length ? badge('👕 ' + e.teams.join(' → ')) : '';
+        return (
+          '<a class="card" href="' + (game ? game.url : '#') + '">' +
+            '<div class="game">' + (game ? game.label : e.game) + '</div>' +
+            '<h2>' + e.name + ' · ' + e.score + '</h2>' +
+            '<div class="verdict">' + e.verdict + '</div>' +
+            '<div class="badges">' + rings + mvp + seasons + teams + '</div>' +
+          '</a>'
+        );
+      }).join('');
+    }
+
+    function renderFilters() {
+      const box = document.getElementById('filters');
+      const btn = (id, label) =>
+        '<button data-id="' + id + '" class="' + (current === id ? 'active' : '') + '">' + label + '</button>';
+      box.innerHTML = btn('all', 'Tutte') + GAMES.map((g) => btn(g.id, g.label)).join('');
+      box.querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => { current = b.dataset.id; renderFilters(); render(); });
+      });
+    }
+
+    fetch('hof.json')
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((data) => { entries = data.entries || []; renderFilters(); render(); })
+      .catch(() => {
+        document.getElementById('list').innerHTML =
+          '<div class="error">Impossibile caricare hof.json. Se apri la pagina da file locale, serve un server statico (ad esempio <code>npx serve</code>).</div>';
+      });
+  </script>
+</body>
+</html>

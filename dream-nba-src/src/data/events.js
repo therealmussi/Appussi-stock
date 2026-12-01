@@ -275,3 +275,23 @@ export function randomName() {
   const l = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
   return `${f} ${l}`;
 }
+
+// ---------- Offseason: programmi estivi ----------
+
+export const OFFSEASON_PROGRAMS = [
+  {
+    id: 'trainer', icon: '🏋️', label: 'Preparatore personale', tone: 'emerald',
+    desc: 'Programma su misura, doppie sedute, nessuna scusa.',
+    effect: 'Sviluppo potenzialmente più alto, più rischio infortunio',
+  },
+  {
+    id: 'rest', icon: '🛌', label: 'Riposo totale', tone: 'sky',
+    desc: 'Mare, silenzio e zero palloni per un mese.',
+    effect: 'Infortuni molto più rari, crescita più lenta',
+  },
+  {
+    id: 'film', icon: '🎬', label: 'Studio del film', tone: 'purple',
+    desc: 'Notti intere di video e schemi disegnati a mano.',
+    effect: 'Più minuti garantiti la prossima stagione',
+  },
+];

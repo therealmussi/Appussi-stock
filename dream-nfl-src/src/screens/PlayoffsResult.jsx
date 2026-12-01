@@ -6,9 +6,19 @@ const RESULT_LABEL = {
   playin: 'Wild Card race lost: no Playoffs',
 };
 
+const RESULT_FLAVOR = {
+  sweep: 'One-and-done. The locker room stays silent.',
+  tough: 'A fight that ends here.',
+  close: 'One bounce away from the next round.',
+};
+
 export default function PlayoffsResult({ career, season, playinWon, onContinue }) {
   const champion = season.ring;
   const result = season.playoffs?.result;
+  const lastRound = season.playoffs?.rounds?.[season.playoffs.rounds.length - 1];
+  const flavor = !champion && result !== 'out' && result !== 'playin' && lastRound
+    ? RESULT_FLAVOR[lastRound.mine === 0 ? 'sweep' : lastRound.theirs - lastRound.mine >= 2 ? 'tough' : 'close']
+    : null;
 
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center px-5 py-8 gap-5 max-w-md mx-auto">
@@ -31,6 +41,7 @@ export default function PlayoffsResult({ career, season, playinWon, onContinue }
           <>
             <div className="text-5xl">{result === 'out' ? '🛋️' : '😢'}</div>
             <h1 className="text-xl font-black mt-2">{RESULT_LABEL[result] || result}</h1>
+            {flavor && <p className="text-white/50 text-sm mt-2 italic">{flavor}</p>}
           </>
         )}
       </div>
