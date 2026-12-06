@@ -57,7 +57,9 @@ export const teamTier = (rating) => {
 };
 
 // Official logos (ESPN CDN hotlink; the component falls back to the colored crest)
-export const logoUrl = (id) => `https://a.espncdn.com/i/teamlogos/nfl/500/${id.toLowerCase()}.png`;
+// ESPN file codes that differ from our team ids (verified against site.api.espn.com)
+const ESPN_CODES = { WAS: 'wsh' };
+export const logoUrl = (id) => `https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN_CODES[id] || id).toLowerCase()}.png`;
 
 export const CONFERENCE = {
   AFC: ['BUF', 'MIA', 'NE', 'NYJ', 'BAL', 'CIN', 'CLE', 'PIT', 'HOU', 'IND', 'JAX', 'TEN', 'DEN', 'KC', 'LV', 'LAC'],
