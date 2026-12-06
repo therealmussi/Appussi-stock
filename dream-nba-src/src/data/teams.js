@@ -50,7 +50,9 @@ export const TEAMS = [
 export const teamById = (id) => TEAMS.find((t) => t.id === id);
 
 // Loghi ufficiali (hotlink CDN ESPN; il component mostrerà un crest colorato come fallback)
-export const logoUrl = (id) => `https://a.espncdn.com/i/teamlogos/nba/500/${id}.png`;
+// Codici file ESPN diversi dai nostri id (verificati su site.api.espn.com)
+const ESPN_CODES = { SAS: 'sa', NYK: 'ny', GSW: 'gs', NOP: 'no', WAS: 'wsh' };
+export const logoUrl = (id) => `https://a.espncdn.com/i/teamlogos/nba/500/${(ESPN_CODES[id] || id).toLowerCase()}.png`;
 
 export const CONFERENCE = {
   East: ['BOS', 'NYK', 'CLE', 'PHI', 'MIA', 'MIL', 'IND', 'ORL', 'ATL', 'DET', 'CHI', 'BKN', 'TOR', 'CHA', 'WAS'],

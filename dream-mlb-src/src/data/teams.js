@@ -55,7 +55,9 @@ export const teamTier = (rating) => {
 };
 
 // Official logos (ESPN CDN hotlink; the component falls back to the colored crest)
-export const logoUrl = (id) => `https://a.espncdn.com/i/teamlogos/mlb/500/${id.toLowerCase()}.png`;
+// ESPN file codes that differ from our team ids (verified against site.api.espn.com)
+const ESPN_CODES = { AZ: 'ari', CWS: 'chw' };
+export const logoUrl = (id) => `https://a.espncdn.com/i/teamlogos/mlb/500/${(ESPN_CODES[id] || id).toLowerCase()}.png`;
 
 export const CONFERENCE = {
   AL: ['NYY', 'BOS', 'TB', 'BAL', 'TOR', 'CLE', 'DET', 'KC', 'MIN', 'CWS', 'HOU', 'SEA', 'TEX', 'ATH', 'LAA'],
