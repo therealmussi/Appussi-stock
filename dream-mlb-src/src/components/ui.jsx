@@ -11,10 +11,10 @@ export function Crest({ teamId, size = 44 }) {
   const team = teamById(teamId);
   const [broken, setBroken] = useState(false);
   if (!team) return null;
-  const imgSize = Math.round(size * 0.84);
+  const imgSize = Math.round(size * 0.9);
   return (
     <div
-      className="rounded-full flex items-center justify-center font-black shrink-0 border overflow-hidden"
+      className="rounded-full flex items-center justify-center font-black shrink-0 border"
       style={{
         width: size, height: size,
         background: team.primary,
