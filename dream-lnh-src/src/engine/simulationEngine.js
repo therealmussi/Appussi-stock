@@ -547,6 +547,8 @@ export function commitTrophies(career, awards) {
 export function commitSeason(career, season) {
   career.seasons.push(season);
   career.peakOvr = Math.max(career.peakOvr, season.ovr);
+  // il contatore titoli e' derivato dalle stagioni: idempotente e auto-riparante per i salvataggi vecchi
+  career.trophies.ring = career.seasons.filter((s) => s.ring).length;
 }
 
 // ---------------- Eventi salienti della stagione regolare ----------------
