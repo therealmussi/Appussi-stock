@@ -249,19 +249,40 @@ export function simSeason(career) {
 
 // ---------------- Classifica attorno alla squadra del giocatore ----------------
 
+// Record realistici: curva rating→vittorie ancorata per sport, jitter moderato
+// e deduplicazione (nessun record identico; nel NFL max 2 squadre per record,
+// come nella lega reale dove 32 squadre si contendono 18 record possibili).
+const STANDINGS_SHAPE = { lo: 50, hi: 108, jitterAmt: 5, maxPerRecord: 1 };
+
 export function standingsAround(season) {
-  const ranked = TEAMS
+  const { lo, hi, jitterAmt, maxPerRecord } = STANDINGS_SHAPE;
+  const ratings = TEAMS.map((t) => t.rating);
+  const rMin = Math.min(...ratings);
+  const rMax = Math.max(...ratings);
+  // il record del giocatore e' prenotato: nessuna squadra fittizia puo' replicarlo
+  const taken = new Map([[season.wins, maxPerRecord]]);
+  const claimWins = (base) => {
+    let wins = clamp(Math.round(base), 0, SEASON_GAMES);
+    while ((taken.get(wins) || 0) >= maxPerRecord && wins > 0) wins -= 1;
+    taken.set(wins, (taken.get(wins) || 0) + 1);
+    return wins;
+  };
+  const rows = TEAMS
+    .slice()
+    .sort((a, b) => b.rating - a.rating)
     .map((t) => {
-      const wins = t.id === season.teamId
-        ? season.wins
-        : clamp(Math.round(81 + (t.rating - 78.5) * 2.5 + jitter(10)), 42, 116);
-      return { teamId: t.id, wins, losses: SEASON_GAMES - wins, isPlayer: t.id === season.teamId };
+      if (t.id === season.teamId) {
+        return { teamId: t.id, wins: season.wins, losses: SEASON_GAMES - season.wins, isPlayer: true };
+      }
+      const base = lo + ((t.rating - rMin) / (rMax - rMin)) * (hi - lo) + jitter(jitterAmt);
+      const wins = claimWins(base);
+      return { teamId: t.id, wins, losses: SEASON_GAMES - wins, isPlayer: false };
     })
     .sort((a, b) => b.wins - a.wins)
     .map((r, i) => ({ ...r, pos: i + 1 }));
 
-  const player = ranked.find((r) => r.isPlayer);
-  const top = ranked.slice(0, 5);
+  const player = rows.find((r) => r.isPlayer);
+  const top = rows.slice(0, 5);
   if (!top.some((r) => r.isPlayer)) top.push(player);
   return { playerPos: player.pos, rows: top };
 }
