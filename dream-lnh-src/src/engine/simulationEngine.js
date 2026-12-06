@@ -292,7 +292,7 @@ export function standingsAround(season) {
 export function simPlayIn(season, career) {
   const p = clamp((season.seed <= 8 ? 0.62 : 0.32) + (career.ovr - 84) * 0.02, 0.12, 0.88);
   const qualified = chance(p);
-  if (qualified) season.seed = season.seed <= 8 ? 7 : 8;
+  if (qualified) season.seed = season.seed === 9 ? 7 : 8; // rank 9 -> seed 7, rank 10 -> seed 8
   season.mode = qualified ? 'playoffs' : 'playin';
   return qualified;
 }
@@ -397,13 +397,13 @@ export function simPlayoffs(season, career) {
   for (let idx = 0; idx < PLAYOFF_ROUNDS.length; idx += 1) {
     const name = PLAYOFF_ROUNDS[idx];
     const isFinals = idx === PLAYOFF_ROUNDS.length - 1;
-    const oppSeed = isFinals ? rndInt(1, 4) : rndInt(1, idx === 0 ? 8 : 6);
-    const oppStr = isFinals
-      ? 91 - (oppSeed - 1) * 1.5 + jitter(2.5)
-      : clamp(team.rating - (oppSeed - 1) * 1.4 + jitter(3), 62, 97);
-    const pool = isFinals
-      ? CONFERENCE[otherConf].map(teamById)
-      : (CONFERENCE[myConf] || TEAMS.map((t) => t.id)).map(teamById);
+    // accoppiamenti realistici al primo turno (1-8, 2-7, 3-6, 4-5), poi seed via via piu' alti
+    const oppSeed = isFinals ? rndInt(1, 4) : idx === 0 ? 9 - season.seed : idx === 1 ? rndInt(1, 5) : rndInt(1, 4);
+    // la forza del seed s corrisponde alla s-esima squadra piu' forte della conference di riferimento
+    const confKey = isFinals ? otherConf : myConf;
+    const confRanking = CONFERENCE[confKey].map(teamById).sort((a, b) => b.rating - a.rating);
+    const oppStr = clamp(confRanking[oppSeed - 1].rating + jitter(2.5), 62, 97);
+    const pool = CONFERENCE[confKey].map(teamById);
     const opp = playoffOpponent(oppStr, seen, pool);
     seen.add(opp.id);
     const winChance = seriesWinChance(myStr, oppStr);
