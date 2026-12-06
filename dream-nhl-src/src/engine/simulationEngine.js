@@ -5,7 +5,7 @@
 // ============================================================
 
 import {
-  TEAMS, teamById, SEASON_GAMES, PLAYOFF_ROUNDS,
+  TEAMS, teamById, SEASON_GAMES, PLAYOFF_ROUNDS, CONFERENCE,
 } from '../data/teams.js';
 import {
   GAME, ARCHETYPES, ROLE_SCORING, ROLE_PASS, ROLE_REB,
@@ -372,8 +372,8 @@ function simSeries(p, stopAtSeven = false) {
   return { mine, theirs, wentSeven: mine === 3 && theirs === 3 };
 }
 
-function playoffOpponent(str, excludeIds) {
-  const candidates = TEAMS.filter((t) => !excludeIds.has(t.id));
+function playoffOpponent(str, excludeIds, pool = TEAMS) {
+  const candidates = pool.filter((t) => !excludeIds.has(t.id));
   const ranked = candidates
     .map((t) => ({ t, dist: Math.abs(t.rating - str + jitter(2)) }))
     .sort((a, b) => a.dist - b.dist);
@@ -388,6 +388,9 @@ export function simPlayoffs(season, career) {
 
   const team = teamById(season.teamId);
   const myStr = team.rating - (season.seed - 1) * 1.4 + playerBoost(career);
+  // realta': ogni round si gioca dentro la propria conference, solo la finale e' interconference
+  const myConf = Object.keys(CONFERENCE).find((lg) => CONFERENCE[lg].includes(season.teamId));
+  const otherConf = Object.keys(CONFERENCE).find((lg) => lg !== myConf);
   const rounds = [];
   const seen = new Set([season.teamId]);
 
@@ -398,7 +401,10 @@ export function simPlayoffs(season, career) {
     const oppStr = isFinals
       ? 91 - (oppSeed - 1) * 1.5 + jitter(2.5)
       : clamp(team.rating - (oppSeed - 1) * 1.4 + jitter(3), 62, 97);
-    const opp = playoffOpponent(oppStr, seen);
+    const pool = isFinals
+      ? CONFERENCE[otherConf].map(teamById)
+      : (CONFERENCE[myConf] || TEAMS.map((t) => t.id)).map(teamById);
+    const opp = playoffOpponent(oppStr, seen, pool);
     seen.add(opp.id);
     const winChance = seriesWinChance(myStr, oppStr);
     const res = simSeries(winChance, isFinals);
@@ -547,6 +553,8 @@ export function commitTrophies(career, awards) {
 export function commitSeason(career, season) {
   career.seasons.push(season);
   career.peakOvr = Math.max(career.peakOvr, season.ovr);
+  // il contatore titoli e' derivato dalle stagioni: idempotente e auto-riparante per i salvataggi vecchi
+  career.trophies.ring = career.seasons.filter((s) => s.ring).length;
 }
 
 // ---------------- Eventi salienti della stagione regolare ----------------
