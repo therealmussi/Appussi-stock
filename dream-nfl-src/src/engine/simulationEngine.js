@@ -216,16 +216,16 @@ export function simSeason(career) {
 
   const teamStrength = team.rating + (ovr > 80 ? (ovr - 80) * 0.25 : 0);
   const wins = clamp(Math.round(8.5 + (teamStrength - 78.5) * 0.25 + jitter(2.2)), 0, 16);
-  const rank = 1 + Math.floor(16 - wins);
+  // realta' NFL: 14 squadre in postseason (7 per conference), niente play-in.
+  // ~9 vittorie = taglio playoff, il miglior record di ogni conference = 1° seed e bye
+  const rank = 1 + Math.max(0, Math.round((15 - wins) * 2.2));
 
   let mode = 'playoffs';
-  let seed = clamp(rank, 1, 8);
-  if (rank >= 9 && rank <= 10) {
-    mode = 'playin';
-    seed = rank;
-  } else if (rank > 10) {
+  let seed = null;
+  if (rank <= 14) {
+    seed = Math.ceil(rank / 2); // seed 1-7 per conference
+  } else {
     mode = 'out';
-    seed = null;
   }
 
   return {
@@ -391,11 +391,19 @@ export function simPlayoffs(season, career) {
   const rounds = [];
   const seen = new Set([season.teamId]);
 
-  for (let idx = 0; idx < PLAYOFF_ROUNDS.length; idx += 1) {
+  // realta' NFL: il #1 di ogni conference salta la Wild Card (bye); gare singole a eliminazione.
+  const hasBye = season.seed === 1;
+  const startIdx = hasBye ? 1 : 0;
+  const withBye = (rs) => (hasBye ? [{ name: PLAYOFF_ROUNDS[0], bye: true, mine: 0, theirs: 0 }, ...rs] : rs);
+
+  for (let idx = startIdx; idx < PLAYOFF_ROUNDS.length; idx += 1) {
     const name = PLAYOFF_ROUNDS[idx];
     const isFinals = idx === PLAYOFF_ROUNDS.length - 1;
-    // accoppiamenti realistici al primo turno (1-8, 2-7, 3-6, 4-5), poi seed via via piu' alti
-    const oppSeed = isFinals ? rndInt(1, 4) : idx === 0 ? 9 - season.seed : idx === 1 ? rndInt(1, 5) : rndInt(1, 4);
+    let oppSeed;
+    if (isFinals) oppSeed = rndInt(1, 4);
+    else if (idx === startIdx) oppSeed = hasBye ? rndInt(2, 7) : 9 - season.seed;
+    else if (idx === startIdx + 1) oppSeed = rndInt(1, 7);
+    else oppSeed = rndInt(1, 5);
     // la forza del seed s corrisponde alla s-esima squadra piu' forte della conference di riferimento
     const confKey = isFinals ? otherLeague : myLeague;
     const confRanking = CONFERENCE[confKey].map(teamById).sort((a, b) => b.rating - a.rating);
@@ -409,7 +417,7 @@ export function simPlayoffs(season, career) {
       return {
         season,
         pending: true,
-        pendingState: { rounds, chance: winChance, oppSeed },
+        pendingState: { rounds: withBye(rounds), chance: winChance, oppSeed },
       };
     }
 
@@ -417,13 +425,13 @@ export function simPlayoffs(season, career) {
 
     rounds.push({ name, oppSeed, oppTeamId: opp.id, mine: res.mine, theirs: res.theirs, chance: winChance });
     if (res.theirs > res.mine) {
-      season.playoffs = { result: name, rounds };
+      season.playoffs = { result: name, rounds: withBye(rounds) };
       return { season, pending: false };
     }
   }
 
   season.ring = true;
-  season.playoffs = { result: 'champion', rounds };
+  season.playoffs = { result: 'champion', rounds: withBye(rounds) };
   if (chance(finalsMvpChance(season, career))) season.awards.push('finalsMvp');
   return { season, pending: false };
 }

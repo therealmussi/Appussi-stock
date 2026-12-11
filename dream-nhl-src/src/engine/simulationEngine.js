@@ -216,16 +216,16 @@ export function simSeason(career) {
 
   const teamStrength = team.rating + (ovr > 80 ? (ovr - 80) * 0.25 : 0);
   const wins = clamp(Math.round(41 + (teamStrength - 74) * 2.1 + jitter(6)), 17, 66);
-  const rank = 1 + Math.floor((66 - wins) / 3.2);
+  // realta' NHL: 16 squadre in playoff (8 per conference), niente play-in.
+  // ~41 vittorie = taglio playoff
+  const rank = 1 + Math.max(0, Math.floor((64 - wins) * 0.68));
 
   let mode = 'playoffs';
-  let seed = clamp(rank, 1, 8);
-  if (rank >= 9 && rank <= 10) {
-    mode = 'playin';
-    seed = rank;
-  } else if (rank > 10) {
+  let seed = null;
+  if (rank <= 16) {
+    seed = Math.ceil(rank / 2); // seed 1-8 per conference
+  } else {
     mode = 'out';
-    seed = null;
   }
 
   return {
@@ -388,17 +388,22 @@ export function simPlayoffs(season, career) {
 
   const team = teamById(season.teamId);
   const myStr = team.rating - (season.seed - 1) * 1.4 + playerBoost(career);
-  // realta': ogni round si gioca dentro la propria conference, solo la finale e' interconference
+  // realta' NHL: ogni round si gioca dentro la propria conference, solo la finale e' interconference
   const myConf = Object.keys(CONFERENCE).find((lg) => CONFERENCE[lg].includes(season.teamId));
   const otherConf = Object.keys(CONFERENCE).find((lg) => lg !== myConf);
   const rounds = [];
   const seen = new Set([season.teamId]);
 
+  // 16 squadre in playoff (8 per conference), niente play-in, tutte al primo turno.
   for (let idx = 0; idx < PLAYOFF_ROUNDS.length; idx += 1) {
     const name = PLAYOFF_ROUNDS[idx];
     const isFinals = idx === PLAYOFF_ROUNDS.length - 1;
-    // accoppiamenti realistici al primo turno (1-8, 2-7, 3-6, 4-5), poi seed via via piu' alti
-    const oppSeed = isFinals ? rndInt(1, 4) : idx === 0 ? 9 - season.seed : idx === 1 ? rndInt(1, 5) : rndInt(1, 4);
+    // accoppiamenti realistici al primo turno (1-8, 2-7, 3-6, 4-5), poi vincitrici di bracket
+    let oppSeed;
+    if (isFinals) oppSeed = rndInt(1, 4);
+    else if (idx === 0) oppSeed = 9 - season.seed;
+    else if (idx === 1) oppSeed = rndInt(1, 8);
+    else oppSeed = rndInt(1, 5);
     // la forza del seed s corrisponde alla s-esima squadra piu' forte della conference di riferimento
     const confKey = isFinals ? otherConf : myConf;
     const confRanking = CONFERENCE[confKey].map(teamById).sort((a, b) => b.rating - a.rating);

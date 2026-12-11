@@ -55,6 +55,18 @@ export default function PlayoffsResult({ career, season, playinWon, onContinue }
       {season.playoffs?.rounds?.length > 0 && (
         <div className="w-full card-glass rounded-2xl divide-y divide-white/5 overflow-hidden">
           {season.playoffs.rounds.map((r, i) => {
+            if (r.bye) {
+              return (
+                <div key={i} className="flex items-center gap-2.5 px-4 py-3 anim-slide" style={{ animationDelay: `${i * 0.25}s` }}>
+                  <div className="w-7 text-center text-xl">😴</div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm">{r.name}</div>
+                    <div className="text-[11px] text-white/40">First-round bye — best record in the conference</div>
+                  </div>
+                  <div className="ml-auto font-black text-lg text-sky-300">BYE</div>
+                </div>
+              );
+            }
             const won = r.mine > r.theirs;
             const decider = r.mine === 3 && r.theirs === 3;
             return (
