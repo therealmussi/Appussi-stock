@@ -10,18 +10,33 @@ import {
 import { rollSeasonEvents } from '../data/events.js';
 import { clamp, rnd, jitter, chance, rndInt, round1, shuffle } from './rng.js';
 
-// ---------------- Nomi avversari generati ----------------
-const FIRST = ['Luca', 'Mateo', 'Kai', 'Noah', 'Arjun', 'Yuki', 'Leon', 'Max', 'Ollie', 'Nico', 'Jack', 'Seb', 'Dan', 'Ryo', 'Finn', 'Alessio', 'Tom', 'Enzo', 'Victor', 'Idris', 'Bruno', 'Alex', 'Dino', 'Paul', 'Oscar', 'Felix', 'Theo', 'Milo', 'Ravi', 'Sacha'];
-const LAST = ['Rinaldi', 'Vasseur', 'Okafor', 'Lindqvist', 'Meier', 'Kovács', 'Tanaka', 'Moreau', 'Whitmore', 'Sørensen', 'Almeida', 'Berger', 'Costa', 'Van Dijk', 'Rossi', 'Novak', 'Fischer', 'Marsh', 'Klein', 'Dubois', 'Ferraro', 'Hauger', 'Silva', 'Bauer', 'Visser', 'Kowalski', 'Marín', 'Petrov', 'Nasser', 'Weiss'];
+// ---------------- Nomi avversari DETERMINISTICI ----------------
+// Roster fisso: gli stessi piloti compaiono nelle stesse squadre in OGNI carriera
+// e restano gli stessi di stagione in stagione (niente nomi casuali che cambiano).
+const ROSTER = [
+  'Luca Rinaldi', 'Mateo Okafor', 'Kai Lindqvist', 'Noah Meier', 'Arjun Kovács',
+  'Yuki Tanaka', 'Leon Moreau', 'Max Whitmore', 'Ollie Sørensen', 'Nico Almeida',
+  'Jack Berger', 'Seb Costa', 'Dan Van Dijk', 'Ryo Rossi', 'Finn Novak',
+  'Alessio Fischer', 'Tom Marsh', 'Enzo Klein', 'Victor Dubois', 'Idris Ferraro',
+  'Bruno Hauger', 'Alex Silva', 'Dino Bauer', 'Paul Visser', 'Oscar Kowalski',
+  'Felix Marín', 'Theo Petrov', 'Milo Nasser', 'Ravi Weiss', 'Sacha Colapinto',
+  'Elio Marchetti', 'Jules Badoer', 'Cem Yildiz', 'Anders Holm', 'Diego Salazar',
+  'Nikolai Ivanov', 'Tomas Vasquez', 'Emile Girard', 'Rupert Cane', 'Hiro Nakamura',
+  'Bastian Krüger', 'Iker Muniain', 'Caleb Wright', 'Otto Virtanen', 'Gino Palazzi',
+];
 
-function driverName(used) {
-  for (let i = 0; i < 50; i += 1) {
-    const n = `${pick(FIRST)} ${pick(LAST)}`;
-    if (!used.has(n)) { used.add(n); return n; }
+// Assegnazione stabile: stessa serie + stessa squadra + stesso sedile = stesso nome,
+// identico in ogni carriera e ad ogni stagione.
+export function rivalName(series, teamId, seat, taken) {
+  const teams = TEAMS_BY_SERIES[series];
+  const ti = Math.max(0, teams.findIndex((t) => t.id === teamId));
+  let idx = (ti * 3 + seat * 7 + SERIES_ORDER.indexOf(series) * 19) % ROSTER.length;
+  for (let k = 0; k < ROSTER.length; k += 1) {
+    const n = ROSTER[(idx + k) % ROSTER.length];
+    if (!taken.has(n)) { taken.add(n); return n; }
   }
-  return `Pilota ${used.size + 1}`;
+  return `${ROSTER[idx]} Jr.`;
 }
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 // ---------------- Carriera ----------------
 
@@ -39,7 +54,7 @@ export function createCareer({ name, talent, budget }) {
     skill,
     money, // €M disponibili
     reputation: 0, // 0-100
-    series: talent >= 4 ? 'F2' : 'F3', // i fuoriclasse saltano la F3
+    series: 'F3', // tutti partono dalla F3: si sale con i risultati
     teamId: null,
     seasons: [], // risultati stagione per stagione
     trophies: { f3Title: 0, f2Title: 0, f1Title: 0, wins: 0, podiums: 0, poles: 0, races: 0, dnfs: 0 },
@@ -49,12 +64,34 @@ export function createCareer({ name, talent, budget }) {
 
 // ---------------- Sedili ----------------
 
+// La squadra attuale ti rinnova se la stagione e' stata dignitosa:
+// in F1 quasi sempre (basta non essere ultimo di continuo), nelle minori basta il top 10.
+export function renewsContract(career) {
+  if (!career.teamId) return false;
+  const last = career.seasons[career.seasons.length - 1];
+  if (!last || last.teamId !== career.teamId) return false;
+  if (career.series === 'F1') return last.playerPos <= 16 || last.podiums >= 1 || last.wins >= 1;
+  return last.playerPos <= 10;
+}
+
 // Offerte di sedile: dipendono da skill, reputazione e denaro disponibile.
+// Il rinnovo con la squadra attuale (quando meritato) arriva per primo.
 export function seatOffers(career) {
   const { series, skill, money, reputation } = career;
-  const pool = shuffle(TEAMS_BY_SERIES[series]);
   const offers = [];
+  if (renewsContract(career)) {
+    const t = teamById(series, career.teamId);
+    offers.push({
+      teamId: t.id,
+      price: 0,
+      salary: series === 'F1' ? f1Salary(t) : 0,
+      kind: series === 'F1' ? 'f1' : 'seat',
+      renew: true,
+    });
+  }
+  const pool = shuffle(TEAMS_BY_SERIES[series]);
   for (const t of pool) {
+    if (offers.some((o) => o.renew && o.teamId === t.id)) continue; // il rinnovo e' gia' in cima
     const price = seatPrice(series, t);
     if (series !== 'F1') {
       const deserving = skill >= t.rating + (t.rating >= 74 ? 6 : 2); // academies ti vogliono se bravo
@@ -103,7 +140,7 @@ function buildGrid(career) {
     for (let i = 0; i < count; i += 1) {
       if (t.id === career.teamId) continue; // il compagno lo aggiungiamo dopo
       rivals.push({
-        name: driverName(used),
+        name: rivalName(career.series, t.id, i, used),
         teamId: t.id,
         skill: clamp(Math.round(t.rating - 3 + jitter(6) + (i === 0 ? 2 : -2)), 40, 97),
       });
@@ -111,7 +148,7 @@ function buildGrid(career) {
   }
   const myTeam = teamById(career.series, career.teamId);
   rivals.push({
-    name: driverName(used),
+    name: rivalName(career.series, myTeam.id, 1, used),
     teamId: myTeam.id,
     skill: clamp(Math.round(myTeam.rating - 2 + jitter(6)), 40, 97),
     teammate: true,
@@ -154,7 +191,7 @@ export function simSeason(career) {
           const q = quali.find((x) => x.d === d).q;
           // il DNF del giocatore e' gia' stato deciso sopra: qui solo per gli altri
           const dnfRoll = d.isPlayer ? 0 : (chance(dnfChance(career.series, teamById(career.series, d.teamId).rating)) ? -999 : 0);
-          return { d, s: q * 0.5 + perf(d) * 0.5 + dnfRoll };
+          return { d, s: q * 0.55 + perf(d) * 0.45 + dnfRoll };
         })
         .filter((x) => x.s > -100)
         .sort((a, b) => b.s - a.s);
@@ -187,7 +224,7 @@ export function simSeason(career) {
 
   // CLASSIFICA FINALE
   const rows = standingsDrivers
-    .map((d) => ({ name: d.name, teamId: d.teamId, isPlayer: !!d.isPlayer, points: pointsTable.get(d.name) || 0 }))
+    .map((d) => ({ name: d.name, teamId: d.teamId, isPlayer: !!d.isPlayer, teammate: !!d.teammate, points: pointsTable.get(d.name) || 0 }))
     .sort((a, b) => b.points - a.points)
     .map((r, i) => ({ ...r, pos: i + 1 }));
   const playerRow = rows.find((r) => r.isPlayer);
@@ -213,11 +250,17 @@ export function simSeason(career) {
     events: rollSeasonEvents(outcome),
   };
 
-  // Reputazione: risultati parlano
+  // Reputazione: conta l'overperformance rispetto alla macchina, non solo la posizione assoluta.
+  // P11 in una Cadillac vale piu' di un P8 in una McLaren.
+  const ratings = TEAMS_BY_SERIES[career.series].map((t) => t.rating);
+  const rMin = Math.min(...ratings);
+  const rMax = Math.max(...ratings);
+  const gridSize = standingsDrivers.length;
+  const expectedPos = 1 + ((rMax - myTeam.rating) / Math.max(1, rMax - rMin)) * (gridSize - 2);
   const repGain = clamp(
-    (title ? 14 : 0) + (playerRow.pos <= 3 ? 8 : playerRow.pos <= 6 ? 5 : playerRow.pos <= 10 ? 2 : -1)
-    + wins * 2 + Math.max(0, 6 - playerRow.pos) * 0.5,
-    -2, 18,
+    (expectedPos - playerRow.pos) * 1.1
+    + (title ? 12 : 0) + wins * 1.5 + podiums * 0.4,
+    -3, 16,
   );
   career.reputation = clamp(career.reputation + repGain, 0, 100);
   career.trophies.races += series.rounds;
