@@ -1,4 +1,4 @@
-import { Button, Chip, Crest, JerseyChip } from '../components/ui.jsx';
+import { Button, Chip, Crest, JerseyChip, RaceLogo } from '../components/ui.jsx';
 import { RACES } from '../data/races.js';
 
 export default function FinalResult({ career, raceId, season, onContinue }) {
@@ -8,7 +8,7 @@ export default function FinalResult({ career, raceId, season, onContinue }) {
 
   return (
     <div className="min-h-dvh px-5 py-6 flex flex-col gap-4 max-w-md mx-auto pb-8 text-center">
-      <div className="anim-pop text-6xl">{race.icon}</div>
+      <RaceLogo race={race} height={56} />
       <div>
         <h1 className="text-xs font-bold uppercase tracking-widest" style={{ color: race.color }}>{race.name}</h1>
         {won ? (

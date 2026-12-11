@@ -10,19 +10,101 @@ export const SPECIALTIES = [
 ];
 
 // Team WorldTour (nome, colori)
+// Logo ufficiali: catena di candidati Wikipedia/Wikimedia (URL diretto -> Special:FilePath).
+// Verificati via ricerca; i nomi file alternativi sono fallback dietro la catena onError del Crest.
+const WM = (site, fn) => `https://upload.wikimedia.org/wikipedia/${site}/${fn}`;
+const FP = (site, fn) => (site === 'commons'
+  ? `https://commons.wikimedia.org/wiki/Special:FilePath/${fn}`
+  : `https://${site}.wikipedia.org/wiki/Special:FilePath/${fn}`);
+
 export const TEAMS = [
-  { id: 'UAE', name: 'UAE Team Emirates', short: 'UAE', primary: '#C8102E', secondary: '#111111', rating: 90 },
-  { id: 'VIS', name: 'Visma | Lease a Bike', short: 'VIS', primary: '#F7D617', secondary: '#111111', rating: 89 },
-  { id: 'INE', name: 'INEOS Grenadiers', short: 'INE', primary: '#1F4E79', secondary: '#D64541', rating: 86 },
-  { id: 'BOR', name: 'Red Bull–BORA', short: 'BOR', primary: '#00205B', secondary: '#DB0A40', rating: 85 },
-  { id: 'LTK', name: 'Lidl-Trek', short: 'LTK', primary: '#E2001A', secondary: '#111111', rating: 83 },
-  { id: 'SOQ', name: 'Soudal Quick-Step', short: 'SOQ', primary: '#004B93', secondary: '#F5C518', rating: 82 },
-  { id: 'EF', name: 'EF Education', short: 'EF', primary: '#28BFE9', secondary: '#E11277', rating: 79 },
-  { id: 'MOV', name: 'Movistar', short: 'MOV', primary: '#00A6E2', secondary: '#111111', rating: 78 },
-  { id: 'JAY', name: 'Team Jayco AlUla', short: 'JAY', primary: '#1F7A5C', secondary: '#F5C518', rating: 78 },
-  { id: 'AST', name: 'Astana Qazaqstan', short: 'AST', primary: '#00A7B5', secondary: '#0B4EA2', rating: 75 },
-  { id: 'FDJ', name: 'Groupama-FDJ', short: 'FDJ', primary: '#1D3C6E', secondary: '#E30613', rating: 77 },
-  { id: 'UNO', name: 'Uno-X Mobility', short: 'UNO', primary: '#F0552B', secondary: '#F7D617', rating: 74 },
+  {
+    id: 'UAE', name: 'UAE Team Emirates', short: 'UAE', primary: '#C8102E', secondary: '#111111', rating: 90,
+    logo: [
+      WM('en', 'c/c8/UAE_Team_Emirates.png'), FP('en', 'UAE_Team_Emirates.png'),
+      FP('en', 'UAE_Team_Emirates_XRG_logo.png'),
+      WM('fr', 'e/e5/Logo_uae_team_emirates.jpg'), FP('fr', 'Logo_uae_team_emirates.jpg'),
+    ],
+  },
+  {
+    id: 'VIS', name: 'Visma | Lease a Bike', short: 'VIS', primary: '#F7D617', secondary: '#111111', rating: 89,
+    logo: [
+      WM('en', 'b/be/Visma-Lease_a_Bike_logo.svg'), FP('en', 'Visma-Lease_a_Bike_logo.svg'),
+      FP('en', 'Visma-Lease_a_Bike_logo.png'), FP('commons', 'Visma-Lease_a_Bike_logo.svg'),
+    ],
+  },
+  {
+    id: 'INE', name: 'INEOS Grenadiers', short: 'INE', primary: '#1F4E79', secondary: '#D64541', rating: 86,
+    logo: [
+      WM('commons', '9/94/Netcompany_INEOS_logo.svg'), FP('commons', 'Netcompany_INEOS_logo.svg'),
+      FP('en', 'INEOS_Grenadiers_logo.png'), FP('en', 'INEOS_Grenadiers.png'),
+    ],
+  },
+  {
+    id: 'BOR', name: 'Red Bull–BORA', short: 'BOR', primary: '#00205B', secondary: '#DB0A40', rating: 85,
+    logo: [
+      WM('commons', 'd/d7/Bora%E2%80%93Hansgrohe_logo.png'), FP('commons', 'Bora%E2%80%93Hansgrohe_logo.png'),
+      WM('fr', 'd/d5/Logo_Bora-Hansgrohe_2024.svg'), FP('fr', 'Logo_Bora-Hansgrohe_2024.svg'),
+      FP('commons', 'Red_Bull%E2%80%93BORA%E2%80%93hansgrohe_logo.svg'),
+    ],
+  },
+  {
+    id: 'LTK', name: 'Lidl-Trek', short: 'LTK', primary: '#E2001A', secondary: '#111111', rating: 83,
+    logo: [
+      WM('commons', '8/84/Lidl%E2%80%93Trek_logo.png'), FP('commons', 'Lidl%E2%80%93Trek_logo.png'),
+      FP('en', 'Lidl-Trek_logo.svg'),
+    ],
+  },
+  {
+    id: 'SOQ', name: 'Soudal Quick-Step', short: 'SOQ', primary: '#004B93', secondary: '#F5C518', rating: 82,
+    logo: [
+      WM('en', 'e/e8/Soudal_Quick-Step_logo.png'), FP('en', 'Soudal_Quick-Step_logo.png'),
+      WM('fr', 'c/c1/Soudal-quick-step.svg'), FP('fr', 'Soudal-quick-step.svg'),
+      FP('commons', 'Soudal_Quick-Step_logo.svg'),
+    ],
+  },
+  {
+    id: 'EF', name: 'EF Education', short: 'EF', primary: '#28BFE9', secondary: '#E11277', rating: 79,
+    logo: [
+      WM('commons', 'f/fc/EF_Education-EasyPost_Logo.svg'), FP('commons', 'EF_Education-EasyPost_Logo.svg'),
+      FP('en', 'EF_Education-EasyPost_logo.png'),
+    ],
+  },
+  {
+    id: 'MOV', name: 'Movistar', short: 'MOV', primary: '#00A6E2', secondary: '#111111', rating: 78,
+    logo: [
+      FP('commons', 'Movistar_Team_(cyclisme).svg'), FP('en', 'Movistar_Team_logo.svg'),
+      FP('commons', 'Movistar_Team_logo.svg'), FP('en', 'Movistar_Team.png'),
+    ],
+  },
+  {
+    id: 'JAY', name: 'Team Jayco AlUla', short: 'JAY', primary: '#1F7A5C', secondary: '#F5C518', rating: 78,
+    logo: [
+      FP('commons', 'Team_Jayco_AlUla_logo.svg'), FP('en', 'Team_Jayco_AlUla_logo.png'),
+      FP('en', 'Team_Jayco_AlUla.png'), FP('commons', 'Team_BikeExchange-Jayco_logo.svg'),
+    ],
+  },
+  {
+    id: 'AST', name: 'Astana Qazaqstan', short: 'AST', primary: '#00A7B5', secondary: '#0B4EA2', rating: 75,
+    logo: [
+      FP('commons', 'Astana_Qazaqstan_Team_logo.svg'), FP('en', 'Astana_Qazaqstan_Team_logo.png'),
+      FP('en', 'Astana_Qazaqstan_Team.png'), FP('commons', 'Astana_Premier_Tech_logo.svg'),
+    ],
+  },
+  {
+    id: 'FDJ', name: 'Groupama-FDJ', short: 'FDJ', primary: '#1D3C6E', secondary: '#E30613', rating: 77,
+    logo: [
+      FP('commons', 'Groupama-FDJ_logo.svg'), FP('en', 'Groupama-FDJ_logo.png'),
+      FP('en', 'Groupama-FDJ.png'), FP('en', 'Groupama-FDJ_United_logo.svg'),
+    ],
+  },
+  {
+    id: 'UNO', name: 'Uno-X Mobility', short: 'UNO', primary: '#F0552B', secondary: '#F7D617', rating: 74,
+    logo: [
+      FP('commons', 'Uno-X_Mobility_logo.svg'), FP('en', 'Uno-X_Mobility_logo.png'),
+      FP('en', 'Uno-X_Mobility.png'), FP('commons', 'Uno-X_logo.svg'),
+    ],
+  },
 ];
 
 export const teamById = (id) => TEAMS.find((t) => t.id === id);
@@ -34,6 +116,10 @@ export const RACES = {
     name: 'Tour de France',
     icon: '🇫🇷',
     color: '#F5D547',
+    logo: [
+      WM('commons', 'e/eb/Tour_de_France_logo.svg'), FP('commons', 'Tour_de_France_logo.svg'),
+      WM('commons', '0/00/Tour_de_France_logo_%282018%29.svg'), FP('commons', 'Tour_de_France_logo_(2018).svg'),
+    ],
     desc: 'La Grande Boucle: la corsa più famosa del mondo.',
     jerseys: {
       leader: { name: 'Maglia Gialla', color: '#F5D547', text: '#111111' },
@@ -70,6 +156,10 @@ export const RACES = {
     name: 'Giro d\u2019Italia',
     icon: '🇮🇹',
     color: '#EC709D',
+    logo: [
+      WM('commons', 'b/b3/Giro_d%27Italia_-_Logo_2018.svg'), FP('commons', "Giro_d'Italia_-_Logo_2018.svg"),
+      WM('commons', '9/9c/Giro_d%E2%80%99Italia_logo.svg'), FP('commons', 'Giro_d%E2%80%99Italia_logo.svg'),
+    ],
     desc: 'La Corsa Rosa: le montagne più dure d\u2019Europa.',
     jerseys: {
       leader: { name: 'Maglia Rosa', color: '#EC709D', text: '#111111' },
@@ -106,6 +196,10 @@ export const RACES = {
     name: 'Vuelta a Espa\u00f1a',
     icon: '🇪🇸',
     color: '#E13138',
+    logo: [
+      WM('commons', '4/4b/La_Vuelta_%28Spain%29_logo.svg'), FP('commons', 'La_Vuelta_(Spain)_logo.svg'),
+      WM('commons', '6/6c/Logo_La_Vuelta_-_2017.svg'), FP('commons', 'Logo_La_Vuelta_-_2017.svg'),
+    ],
     desc: 'La Vuelta: salite esplosive e calore estivo.',
     jerseys: {
       leader: { name: 'Maglia Rossa', color: '#E13138', text: '#FFFFFF' },
