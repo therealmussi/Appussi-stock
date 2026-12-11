@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { teamById } from '../data/races.js';
 
-// Badge squadra ciclistica: sempre il badge colorato ufficiale del team
-// (per il ciclismo non esistono CDN logo affidabili: niente immagini rotte)
+// Badge squadra ciclistica: prova i logo ufficiali (catena candidati, onError -> prossimo),
+// fallback finale = badge colorato del team (mai rotto, mai tagliato: niente overflow-hidden).
 export function Crest({ teamId, size = 44 }) {
   const team = teamById(teamId);
+  const [step, setStep] = useState(0);
   if (!team) return null;
+  const candidates = team.logo || [];
+  const url = step < candidates.length ? candidates[step] : null;
+  const imgSize = Math.round(size * 0.9);
   return (
     <div
       className="flex items-center justify-center font-black shrink-0 border"
@@ -14,8 +19,48 @@ export function Crest({ teamId, size = 44 }) {
         fontSize: size * 0.3, textShadow: '0 1px 2px rgba(0,0,0,.6)',
       }}
     >
-      <span>{team.short}</span>
+      {!url ? (
+        <span>{team.short}</span>
+      ) : (
+        <img
+          src={url}
+          alt={team.name}
+          width={imgSize}
+          height={imgSize}
+          draggable={false}
+          onError={() => setStep((s) => s + 1)}
+          style={{ width: imgSize, height: imgSize, objectFit: 'contain' }}
+        />
+      )}
     </div>
+  );
+}
+
+// Logo ufficiale della corsa (Tour/Giro/Vuelta): catena candidati, fallback all'emoji bandiera.
+export function RaceLogo({ race, height = 40, className = '' }) {
+  const [step, setStep] = useState(0);
+  const candidates = race?.logo || [];
+  const url = step < candidates.length ? candidates[step] : null;
+  if (!url) {
+    return (
+      <span
+        className={`anim-pop inline-block ${className}`}
+        style={{ fontSize: height * 0.85, lineHeight: 1 }}
+        aria-label={race?.name}
+      >
+        {race?.icon}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt={race.name}
+      draggable={false}
+      className={`anim-pop ${className}`}
+      onError={() => setStep((s) => s + 1)}
+      style={{ height, maxWidth: height * 6, objectFit: 'contain' }}
+    />
   );
 }
 
