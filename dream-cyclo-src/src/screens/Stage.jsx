@@ -17,6 +17,7 @@ export default function Stage({ career, raceId, raceState, onRide }) {
   const jerseys = race.jerseys;
   const myRank = gcSorted.findIndex((r) => r.isPlayer) + 1;
   const outOfEight = myRank > 8 && myRank <= gcSorted.length;
+  const leaderTime = gcSorted[0]?.gcTime ?? 0; // FIX: variabile 'leader' non esisteva -> crash dalla tappa 2
   const canSprint = stage.type === 'piana';
   const canCrono = stage.type === 'crono';
   const tactics = ['risparmia', 'segue', 'attacca', 'sprinta', 'crono']
@@ -60,7 +61,7 @@ export default function Stage({ career, raceId, raceState, onRide }) {
                 <Crest teamId={r.teamId} size={22} />
                 <span className={`flex-1 truncate font-bold ${r.isPlayer ? 'text-amber-300' : ''}`}>{r.name}{r.isPlayer ? ' (tu)' : ''}</span>
                 <span className="text-xs text-white/50 tabular-nums">
-                  {i === 0 ? 'leader' : `+${fmtTime(r.gcTime - leader.gcTime)}`}
+                  {i === 0 ? 'leader' : `+${fmtTime(r.gcTime - leaderTime)}`}
                 </span>
               </div>
             ))}
