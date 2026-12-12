@@ -156,7 +156,8 @@ function buildGrid(career) {
   return rivals;
 }
 
-const dnfChance = (series, carRating) => (series === 'F3' ? 0.09 : series === 'F2' ? 0.08 : 0.07) + (90 - carRating) * 0.002;
+// l'affidabilita' dipende dalla vettura: le scuderie deboli rompono piu' spesso (piu' DNF = piu' variabilita')
+const dnfChance = (series, carRating) => (series === 'F3' ? 0.09 : series === 'F2' ? 0.08 : 0.06) + Math.max(0, (series === 'F1' ? 88 : 82) - carRating) * 0.004;
 
 export function simSeason(career) {
   const series = SERIES[career.series];
@@ -170,9 +171,35 @@ export function simSeason(career) {
 
   let poles = 0; let wins = 0; let podiums = 0; let dnfs = 0; let best = 99; let worst = 0; let quals = [];
 
+  // Pesi realistici: in F1 la vettura conta molto piu' del pilota (circa 2/3 della prestazione);
+  // in F3 e F2 le monoposto sono identiche per tutti, quindi a dominare e' la skill del pilota.
+  const isF1 = career.series === 'F1';
+  const W = isF1 ? { skill: 0.32, car: 0.62 } : { skill: 0.68, car: 0.26 };
+  const FORM_JIT = isF1 ? 3.2 : 4.2;
+
+  // Variabile stagionale: sviluppo vettura gara dopo gara (random walk, alcune team salgono altre calano)
+  const carForm = new Map(TEAMS_BY_SERIES[career.series].map((t) => [t.id, 0]));
+
   for (let r = 0; r < series.rounds; r += 1) {
-    // QUALIFICA: skill + vettura + forma del giorno
-    const perf = (d) => d.skill * 0.5 + teamById(career.series, d.teamId).rating * 0.45 + jitter(6.5);
+    // sviluppo in-season: ogni scuderia evolve un po' a ogni gara
+    for (const t of TEAMS_BY_SERIES[career.series]) {
+      carForm.set(t.id, clamp((carForm.get(t.id) || 0) + jitter(0.5), -3.5, 3.5));
+    }
+    // affinita' al tracciato: alcune piste favoriscono certe vetture
+    const trackFit = new Map(TEAMS_BY_SERIES[career.series].map((t) => [t.id, jitter(isF1 ? 1.8 : 1.0)]));
+    // forma del giorno di ogni pilota
+    const dayForm = new Map(standingsDrivers.map((d) => [d.name, jitter(1.4)]));
+    // gara pazza (pioggia, safety car): ordine molto piu' incerto, qui una rimonta diventa possibile
+    const chaos = chance(isF1 ? 0.16 : 0.1) ? 5 + rnd() * 5 : 0;
+
+    // QUALIFICA: skill + vettura (con forma e tracciato) + forma del giorno
+    const perf = (d) => {
+      const car = teamById(career.series, d.teamId);
+      return d.skill * W.skill
+        + (car.rating + (carForm.get(car.id) || 0) + (trackFit.get(car.id) || 0)) * W.car
+        + (dayForm.get(d.name) || 0)
+        + jitter(FORM_JIT);
+    };
     const quali = standingsDrivers
       .map((d) => ({ d, q: perf(d) }))
       .sort((a, b) => b.q - a.q);
@@ -191,7 +218,7 @@ export function simSeason(career) {
           const q = quali.find((x) => x.d === d).q;
           // il DNF del giocatore e' gia' stato deciso sopra: qui solo per gli altri
           const dnfRoll = d.isPlayer ? 0 : (chance(dnfChance(career.series, teamById(career.series, d.teamId).rating)) ? -999 : 0);
-          return { d, s: q * 0.55 + perf(d) * 0.45 + dnfRoll };
+          return { d, s: q * 0.55 + perf(d) * 0.45 + (chaos ? jitter(chaos) : 0) + dnfRoll };
         })
         .filter((x) => x.s > -100)
         .sort((a, b) => b.s - a.s);
