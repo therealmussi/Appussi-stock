@@ -205,10 +205,12 @@ export function simSeason(career) {
     12, 38,
   );
 
-  const base = ovr - 60;
-  let ppg = clamp(base * 0.85 * arch.scoring * ROLE_SCORING[career.roleId] + jitter(2.2), 0, 38);
-  const rpg = round1(clamp(ppg * ROLE_REB[career.roleId] * arch.rebounding * rnd(0.85, 1.15), 0.5, 16));
-  const apg = round1(clamp(ppg * ROLE_PASS[career.roleId] * arch.playmaking * rnd(0.85, 1.15), 0.3, 13));
+  // scala REALISTICA da hockey (NON basket): punti/partita ~0.2-1.7 (elite 1.2-1.5),
+  // hit/partita 0.2-6 (i difensori colpiscono di piu'), assist coerenti coi punti.
+  // Le soglie dei premi (0.7/0.9/1.0/1.2 ppg) ora hanno senso su questa scala.
+  let ppg = clamp(0.18 + (ovr - 60) * 0.032 * arch.scoring * ROLE_SCORING[career.roleId] + jitter(0.12), 0.05, 1.7);
+  const rpg = round1(clamp(0.5 + (ovr - 60) * 0.045 * ROLE_REB[career.roleId] * arch.rebounding * rnd(0.85, 1.15), 0.2, 6));
+  const apg = round1(clamp(ppg * ROLE_PASS[career.roleId] * arch.playmaking * rnd(0.85, 1.15), 0.1, 1.0));
 
   const events = rollSeasonEvents();
   for (const ev of events) ppg += ev.ppg;

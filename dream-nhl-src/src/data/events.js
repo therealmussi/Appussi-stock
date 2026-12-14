@@ -166,7 +166,7 @@ export const DRAFT_FLAVOR_REST = [
 
 export const SEASON_EVENTS = {
   masterclass: {
-    id: 'masterclass', icon: '🌩️', label: 'Masterclass night', tone: 'amber', ppg: 1,
+    id: 'masterclass', icon: '🌩️', label: 'Masterclass night', tone: 'amber', ppg: 0.08,
     texts: [
       'A five-point night: he scores the game-winner with nine seconds left and the building loses its mind.',
       'A natural hat trick in eleven minutes: every highlight show replays it all week.',
@@ -180,21 +180,21 @@ export const SEASON_EVENTS = {
     ],
   },
   slump: {
-    id: 'slump', icon: '🧊', label: 'Cold stretch', tone: 'sky', ppg: -1,
+    id: 'slump', icon: '🧊', label: 'Cold stretch', tone: 'sky', ppg: -0.05,
     texts: [
       'A freezing month: sixteen games without a single point, the analytics staff is begging.',
       'Nineteen games below his standard: the talk shows are calling for a line shuffle.',
     ],
   },
   minorInjury: {
-    id: 'minorInjury', icon: '🩹', label: 'Minor injury', tone: 'rose', ppg: -1,
+    id: 'minorInjury', icon: '🩹', label: 'Minor injury', tone: 'rose', ppg: -0.05,
     texts: [
       'Twelve games out with a sprained wrist, gradual return to the lineup.',
       'Plays through a cracked rib with extra padding: the numbers pay the toll.',
     ],
   },
   tension: {
-    id: 'tension', icon: '😠', label: 'Locker room tension', tone: 'indigo', ppg: -1,
+    id: 'tension', icon: '😠', label: 'Locker room tension', tone: 'indigo', ppg: -0.05,
     texts: [
       'A heated video-session argument with the head coach: the club downplays it, the room does not.',
     ],

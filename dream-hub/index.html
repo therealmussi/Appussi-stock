@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dream Sports: la suite di carriera sportive. NBA, NHL, LNH, MLB, NFL, F1 e Ciclismo — crea il tuo giocatore, dal draft alla leggenda." />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Matteo Mussillon" />
+  <meta property="og:title" content="Dream Sports — Career Simulator Suite" />
+  <meta property="og:description" content="Sette simulatori di carriera sportiva: dal draft al ritiro, dalla leggenda alla Hall of Fame." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0a0d14" />
+  <title>Dream Sports — Career Simulator Suite</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #f4f7fb;
+      background:
+        radial-gradient(900px 500px at 15% -10%, #2b4d7e, transparent),
+        radial-gradient(800px 500px at 110% 20%, #7e2b53, transparent),
+        #0a0d14;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 40px 16px 48px;
+    }
+    .wrap { width: 100%; max-width: 880px; }
+    header { text-align: center; margin-bottom: 28px; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .18em;
+      text-transform: uppercase; color: #ffb703; border: 1px solid rgba(255,183,3,.35);
+      background: rgba(255,183,3,.08); border-radius: 999px; padding: 5px 14px; margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(34px, 8vw, 56px); font-weight: 900; letter-spacing: -0.02em; }
+    h1 .dream { background: linear-gradient(90deg, #ffb703, #ff8fa3, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    p.lead { color: #9fb0c3; margin-top: 10px; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 26px; }
+    a.card {
+      display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit;
+      background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09);
+      border-radius: 20px; padding: 18px 16px;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      animation: pop .45s ease both;
+    }
+    a.card:hover { transform: translateY(-3px); border-color: var(--ac, #ffb703); background: rgba(255,255,255,.09); }
+    a.card .icon { font-size: 30px; }
+    a.card h2 { font-size: 16px; font-weight: 800; }
+    a.card p { font-size: 11.5px; color: #9fb0c3; line-height: 1.45; }
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+    footer { margin-top: 40px; text-align: center; color: #6d7f94; font-size: 12px; }
+    footer b { color: #c7d3e0; }
+
+    /* ---- pop-up promozionale ---- */
+    .popup-overlay {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(4, 6, 10, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .popup-overlay.show { display: flex; animation: fade .25s ease; }
+    @keyframes fade { from { opacity: 0; } }
+    .popup {
+      width: 100%; max-width: 380px; position: relative; text-align: center;
+      background: rgba(18, 23, 33, .92); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 24px; padding: 30px 22px 24px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.55);
+      animation: pop .35s ease both;
+    }
+    .popup .p-icon { font-size: 44px; }
+    .popup h3 { font-size: 21px; font-weight: 900; margin: 10px 0 8px; }
+    .popup p { color: #9fb0c3; font-size: 13.5px; line-height: 1.55; margin-bottom: 18px; }
+    .popup .p-cta {
+      display: inline-block; text-decoration: none; font-weight: 800; font-size: 14px;
+      color: #10141c; background: linear-gradient(90deg, #ffb703, #ffd60a);
+      border-radius: 999px; padding: 11px 26px;
+    }
+    .popup .p-later {
+      display: block; margin: 12px auto 0; background: none; border: none; cursor: pointer;
+      color: #6d7f94; font-size: 12px; font-weight: 700; text-decoration: underline;
+    }
+    .popup .p-close {
+      position: absolute; top: 10px; right: 12px; background: none; border: none; cursor: pointer;
+      color: #6d7f94; font-size: 20px; line-height: 1; padding: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">Career Simulator Suite</div>
+      <h1><span class="dream">Dream</span> Sports</h1>
+      <p class="lead">Sette carriere, sette sport: dal draft al ritiro. Crea il tuo giocatore, fatti una storia, entra nella Hall of Fame.</p>
+    </header>
+
+    <main class="grid" id="apps"></main>
+
+    <footer>
+      Developed by <b>Matteo Mussillon</b>
+    </footer>
+  </div>
+
+  <!-- Pop-up promozionale: modifica ANNOUNCEMENTS qui sotto -->
+  <div class="popup-overlay" id="popup" role="dialog" aria-modal="true">
+    <div class="popup">
+      <button class="p-close" id="pClose" aria-label="Chiudi">✕</button>
+      <div class="p-icon" id="pIcon">🚴</div>
+      <h3 id="pTitle"></h3>
+      <p id="pText"></p>
+      <a class="p-cta" id="pCta" href="#">Scopri</a>
+      <button class="p-later" id="pLater">Non mostrarlo più</button>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // CONFIGURAZIONE
+    // DEPLOY:
+    //  - 'sub': il portale vive in una cartella di Appussi (/dream-hub/) -> link a ../dream-nba/
+    //  - 'root': il portale è nella root di un SUO repo Pages -> link a dream-nba/
+    const DEPLOY = 'sub';
+    const PREFIX = DEPLOY === 'sub' ? '../' : '';
+    const APPS = [
+      { href: 'dream-nba/',   icon: '🏀', name: 'Dream NBA',   color: '#ffb703', desc: 'Draft, play-in, anelli: la carriera da stella del basket.' },
+      { href: 'dream-nfl/',   icon: '🏈', name: 'Dream NFL',   color: '#ff8fa3', desc: 'Gare singole, bye al #1, il Super Bowl che si decide alla ruota.' },
+      { href: 'dream-mlb/',   icon: '⚾', name: 'Dream MLB',   color: '#7dd3fc', desc: '162 partite, bye alle top 2, la corsa alla World Series.' },
+      { href: 'dream-nhl/',   icon: '🏒', name: 'Dream NHL',   color: '#a5f3fc', desc: 'Serie al meglio delle 7, Stanley Cup, punti come i grandi.' },
+      { href: 'dream-lnh/',   icon: '🥅', name: 'Dream LNH',   color: '#86efac', desc: 'La Ligue Nationale de Hockey, tutta in francese.' },
+      { href: 'dream-f1/',    icon: '🏎️', name: 'Dream F1',    color: '#e879f9', desc: 'Da F3 a F1: la vettura conta, il talento decide le fughe.' },
+      { href: 'dream-cyclo/', icon: '🚴', name: 'DreamCyclo',  color: '#fde047', desc: 'Tour, Giro, Vuelta tappa per tappa: gestisci le gambe.' },
+      { href: 'dream-site/',  icon: '🏆', name: 'Hall of Fame', color: '#fca5a5', desc: 'Le migliori carriere completate dai giocatori.' },
+    ];
+
+    // ANNUNCIO del pop-up (quello attivo è il PRIMO non ancora chiuso dall'utente)
+    const ANNOUNCEMENTS = [
+      {
+        id: 'cyclo-fatigue',            // cambia id a ogni nuovo annuncio
+        icon: '🚴',
+        title: 'Nuovo: le gambe contano!',
+        text: 'In DreamCyclo arriva il sistema di fatica: attaccare costa caro, risparmiare fa recuperare. Vinere 14 tappe non è più così facile…',
+        cta: 'Pedala', href: 'dream-cyclo/',
+      },
+      // { id: 'prossimo-annuncio', icon: '🎉', title: '...', text: '...', cta: '...', href: '...' },
+    ];
+
+    const grid = document.getElementById('apps');
+    grid.innerHTML = APPS.map((a, i) => `
+      <a class="card" href="${PREFIX}${a.href}" style="--ac:${a.color}; animation-delay:${i * 0.05}s">
+        <div class="icon">${a.icon}</div>
+        <h2 style="color:${a.color}">${a.name}</h2>
+        <p>${a.desc}</p>
+      </a>`).join('');
+
+    // ---- pop-up: mostra l'annuncio attivo, rispetta chi l'ha chiuso ----
+    const KEY = 'dream-hub-popup-dismissed';
+    const dismissed = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const current = ANNOUNCEMENTS.find((a) => !dismissed.includes(a.id));
+    if (current) {
+      const ov = document.getElementById('popup');
+      document.getElementById('pIcon').textContent = current.icon;
+      document.getElementById('pTitle').textContent = current.title;
+      document.getElementById('pText').textContent = current.text;
+      document.getElementById('pCta').textContent = current.cta;
+      document.getElementById('pCta').href = PREFIX + current.href;
+      ov.classList.add('show');
+      const close = (forever) => {
+        if (forever) {
+          dismissed.push(current.id);
+          localStorage.setItem(KEY, JSON.stringify(dismissed));
+        }
+        ov.classList.remove('show');
+      };
+      document.getElementById('pClose').onclick = () => close(false);
+      document.getElementById('pLater').onclick = () => close(true);
+      ov.addEventListener('click', (e) => { if (e.target === ov) close(false); });
+    }
+  </script>
+</body>
+</html>
