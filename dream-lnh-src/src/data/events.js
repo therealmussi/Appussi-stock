@@ -166,7 +166,7 @@ export const DRAFT_FLAVOR_REST = [
 
 export const SEASON_EVENTS = {
   masterclass: {
-    id: 'masterclass', icon: '\ud83c\udf29\ufe0f', label: 'Soir\u00e9e de gala', tone: 'amber', ppg: 1,
+    id: 'masterclass', icon: '\ud83c\udf29\ufe0f', label: 'Soir\u00e9e de gala', tone: 'amber', ppg: 0.08,
     texts: [
       'Une soir\u00e9e de cinq points : il marque le but gagnant \u00e0 neuf secondes de la fin et l\u2019ar\u00e9na perd la t\u00eate.',
       'Un tour du chapeau naturel en onze minutes : tous les r\u00e9sum\u00e9s le rejouent toute la semaine.',
@@ -180,21 +180,21 @@ export const SEASON_EVENTS = {
     ],
   },
   slump: {
-    id: 'slump', icon: '\ud83e\uddca', label: 'P\u00e9riode froide', tone: 'sky', ppg: -1,
+    id: 'slump', icon: '\ud83e\uddca', label: 'P\u00e9riode froide', tone: 'sky', ppg: -0.05,
     texts: [
       'Un mois glac\u00e9 : seize matchs sans le moindre point, les analystes supplient.',
       'Dix-neuf matchs sous sa norme : les trimestres t\u00e9l\u00e9 r\u00e9clament un remaniement des trios.',
     ],
   },
   minorInjury: {
-    id: 'minorInjury', icon: '\ud83e\ude79', label: 'Blessure mineure', tone: 'rose', ppg: -1,
+    id: 'minorInjury', icon: '\ud83e\ude79', label: 'Blessure mineure', tone: 'rose', ppg: -0.05,
     texts: [
       'Douze matchs d\u2019absence pour un poignet foul\u00e9, retour graduel dans l\u2019alignement.',
       'Il joue avec une c\u00f4te fissur\u00e9e et un coussin suppl\u00e9mentaire : les chiffres paient le prix.',
     ],
   },
   tension: {
-    id: 'tension', icon: '\ud83d\ude20', label: 'Tension au vestiaire', tone: 'indigo', ppg: -1,
+    id: 'tension', icon: '\ud83d\ude20', label: 'Tension au vestiaire', tone: 'indigo', ppg: -0.05,
     texts: [
       'Une s\u00e9ance vid\u00e9o qui d\u00e9g\u00e9n\u00e8re avec l\u2019entra\u00eeneur-chef : le club minimise, le vestiaire pas.',
     ],
