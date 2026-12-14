@@ -215,7 +215,9 @@ export function simSeason(career) {
   ppg = Math.max(0, round1(ppg));
 
   const teamStrength = team.rating + (ovr > 80 ? (ovr - 80) * 0.25 : 0);
-  const wins = clamp(Math.round(41 + (teamStrength - 74) * 2.1 + jitter(6)), 17, 66);
+  // record realistici e VARIABILI: pendenza asimmetrica -> niente record incollati al clamp
+  const wD = teamStrength - 82;
+  const wins = clamp(Math.round(44 + (wD > 0 ? wD * 1.7 : wD * 1.7) + jitter(6)), 17, 66);
   // realta' NHL: 16 squadre in playoff (8 per conference), niente play-in.
   // ~41 vittorie = taglio playoff
   const rank = 1 + Math.max(0, Math.floor((64 - wins) * 0.68));
@@ -252,7 +254,7 @@ export function simSeason(career) {
 // Record realistici: curva rating→vittorie ancorata per sport, jitter moderato
 // e deduplicazione (nessun record identico; nel NFL max 2 squadre per record,
 // come nella lega reale dove 32 squadre si contendono 18 record possibili).
-const STANDINGS_SHAPE = { lo: 16, hi: 64, jitterAmt: 3, maxPerRecord: 1 };
+const STANDINGS_SHAPE = { lo: 15, hi: 61, jitterAmt: 5.5, maxPerRecord: 1 };
 
 export function standingsAround(season) {
   const { lo, hi, jitterAmt, maxPerRecord } = STANDINGS_SHAPE;

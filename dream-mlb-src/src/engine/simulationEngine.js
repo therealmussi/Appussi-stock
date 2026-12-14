@@ -215,10 +215,12 @@ export function simSeason(career) {
   ppg = Math.max(0, round1(ppg));
 
   const teamStrength = team.rating + (ovr > 80 ? (ovr - 80) * 0.25 : 0);
-  const wins = clamp(Math.round(81 + (teamStrength - 78.5) * 2.5 + jitter(10)), 42, 116);
+  // record realistici e VARIABILI: pendenza asimmetrica -> stagioni da 100+ vittorie rare, non automatiche
+  const wD = teamStrength - 82;
+  const wins = clamp(Math.round(81 + (wD > 0 ? wD * 1.6 : wD * 2.0) + jitter(10)), 38, 116);
   // realta' MLB: 12 squadre in postseason (6 per league), niente play-in.
   // ~86 vittorie = taglio playoff, il miglior record di ogni league = bye alla Wild Card
-  const rank = 1 + Math.max(0, Math.round((108 - wins) * 0.5));
+  const rank = 1 + Math.max(0, Math.round((106 - wins) * 0.5));
 
   let mode = 'playoffs';
   let seed = null;
@@ -252,7 +254,7 @@ export function simSeason(career) {
 // Record realistici: curva rating→vittorie ancorata per sport, jitter moderato
 // e deduplicazione (nessun record identico; nel NFL max 2 squadre per record,
 // come nella lega reale dove 32 squadre si contendono 18 record possibili).
-const STANDINGS_SHAPE = { lo: 50, hi: 108, jitterAmt: 5, maxPerRecord: 1 };
+const STANDINGS_SHAPE = { lo: 45, hi: 107, jitterAmt: 8, maxPerRecord: 1 };
 
 export function standingsAround(season) {
   const { lo, hi, jitterAmt, maxPerRecord } = STANDINGS_SHAPE;
