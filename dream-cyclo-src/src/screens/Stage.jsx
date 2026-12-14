@@ -2,9 +2,9 @@ import { Button, Chip, Crest, JerseyChip, STAGE_TYPES } from '../components/ui.j
 import { RACES } from '../data/races.js';
 
 const TACTICS = {
-  risparmia: { label: 'Risparmia', icon: '🛡️', desc: 'Stai in gruppo, niente eroismi.' },
+  risparmia: { label: 'Risparmia', icon: '🛡️', desc: 'Stai in gruppo: recuperi gambe per le tappe chiave.' },
   segue: { label: 'Segui i migliori', icon: '👀', desc: 'Ruota dietro ai GC, pronti a tutto.' },
-  attacca: { label: 'Attacca', icon: '⚡', desc: 'Fuga da lontano: rischia grosso.' },
+  attacca: { label: 'Attacca', icon: '⚡', desc: 'Fuga da lontano: costa gambe care, fallisce se sei stanco.' },
   sprinta: { label: 'Sprinta', icon: '🏁', desc: 'Solo in pianura: gioca il volo.' },
   crono: { label: 'Fuori categoria', icon: '⏱️', desc: 'Solo nelle cronometro: martello puro.' },
 };
@@ -20,6 +20,7 @@ export default function Stage({ career, raceId, raceState, onRide }) {
   const leaderTime = gcSorted[0]?.gcTime ?? 0; // FIX: variabile 'leader' non esisteva -> crash dalla tappa 2
   const canSprint = stage.type === 'piana';
   const canCrono = stage.type === 'crono';
+  const fatigue = raceState.fatigue ?? 0;
   const tactics = ['risparmia', 'segue', 'attacca', 'sprinta', 'crono']
     .filter((t) => (t === 'sprinta' ? canSprint : t === 'crono' ? canCrono : true));
 
@@ -44,6 +45,21 @@ export default function Stage({ career, raceId, raceState, onRide }) {
           <Chip tone="sky">{race.stages.slice(0, raceState.stageIdx).filter((s) => s.type === 'montagna').length} tappe montagna fatte</Chip>
           <Chip>Punti sprint: {raceState.myPoints}</Chip>
           <Chip tone="emerald">KOM: {raceState.myKom}</Chip>
+        </div>
+        <div className="mt-3">
+          <div className="flex items-center justify-between text-[11px] font-bold mb-1">
+            <span className="uppercase tracking-wider text-white/40">🔋 Gambe</span>
+            <span className={fatigue >= 70 ? 'text-rose-300' : fatigue >= 35 ? 'text-amber-300' : 'text-emerald-300'}>
+              {fatigue >= 70 ? 'finite' : fatigue >= 35 ? 'pesanti' : 'fresche'} ({Math.round(fatigue)}%)
+            </span>
+          </div>
+          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all ${fatigue >= 70 ? 'bg-rose-400' : fatigue >= 35 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+              style={{ width: `${Math.max(3, Math.round(fatigue))}%` }}
+            />
+          </div>
+          {fatigue >= 70 && <p className="text-[10px] text-rose-300/80 mt-1">Le gambe gridano: attaccare ora è un azzardo. Risparmia per recuperare.</p>}
         </div>
       </div>
 

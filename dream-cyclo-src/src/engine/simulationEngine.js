@@ -93,9 +93,18 @@ export function simStage(career, raceState, tactic) {
   if (!raceState.myRider) {
     raceState.myRider = { name: career.name, teamId: career.teamId, isPlayer: true, gcTime: 0, points: 0, kom: 0 };
   }
-  let myPerf = performance(me);
+  // FATICA: si accumula tappa dopo tappa e pesa sulle gambe. Attaccare costa caro,
+  // risparmiare fa recuperare: spammare l'attacco non e' piu' una strategia vincente.
+  if (raceState.fatigue == null) raceState.fatigue = 0;
+  if (!raceState.rivalFatigue) raceState.rivalFatigue = {};
+  const preFatigue = Math.min(100, raceState.fatigue);
+  const fatiguePenalty = (f, max = 22) => Math.pow(f / 100, 1.6) * max;
+  const stageCost = stage.type === 'montagna' ? 8 : stage.type === 'crono' ? 6 : stage.type === 'piana' ? 3 : 5;
+
+  let myPerf = performance(me) - fatiguePenalty(preFatigue);
   if (tactic === 'attacca') {
-    myPerf += rnd(4, 14);
+    // la fuga rende meno se sei gia' stanco: attaccare a gambe sprecate fallisce
+    myPerf += rnd(4, 14) * (1 - preFatigue / 140);
     if (stage.type === 'montagna' || stage.type === 'collina') events.push(pick(EVENT_TEXTS.attack));
   } else if (tactic === 'sprinta' && stage.type === 'piana') {
     myPerf += rnd(2, 10);
@@ -109,8 +118,14 @@ export function simStage(career, raceState, tactic) {
   if (tactic === 'sprinta' && stage.type !== 'piana') myPerf -= rnd(2, 6);
   if (tactic === 'attacca' && (stage.type === 'piana')) myPerf -= rnd(6, 16); // fuga zoppa in pianura
 
+  // anche i rivali faticano: chi attacca sempre si brucia, e sulle salite qualcuno va in crisi
   const board = all
-    .map((r) => ({ r, s: performance(r) }))
+    .map((r) => {
+      const rf = Math.min(100, raceState.rivalFatigue[r.name] ?? 0);
+      let s = performance(r) - fatiguePenalty(rf, 18);
+      if ((stage.type === 'montagna' || stage.type === 'collina') && chance(0.07 + rf * 0.001)) s -= rnd(8, 22); // giornata nera
+      return { r, s };
+    })
     .concat([{ r: raceState.myRider, s: myPerf }])
     .sort((a, b) => b.s - a.s);
   const myIdx = board.findIndex((x) => x.r.isPlayer);
@@ -126,6 +141,19 @@ export function simStage(career, raceState, tactic) {
     if (i < 8 && (stage.type === 'montagna')) x.r.kom += (8 - i) * 2;
     x.r.gcTime += gap;
   });
+
+  // aggiorna la fatica per la prossima tappa (l'eta' pesa, risparmiare fa recuperare)
+  let myCost = stageCost;
+  if (tactic === 'attacca') myCost += 12;
+  else if (tactic === 'sprinta') myCost += 5;
+  else if (tactic === 'crono') myCost += 2;
+  else if (tactic === 'risparmia') myCost -= 8;
+  myCost += Math.max(0, career.age - 29) * 0.8;
+  raceState.fatigue = clamp(preFatigue + myCost, 0, 100);
+  for (const r of all) {
+    const rf = Math.min(100, raceState.rivalFatigue[r.name] ?? 0);
+    raceState.rivalFatigue[r.name] = clamp(rf + stageCost * (r.isSprinter ? 0.45 : 0.55), 0, 100);
+  }
 
   // bonus maglia a punti per il giocatore in pianura
   if (stage.type === 'piana' && stagePos <= 12) raceState.myPoints += (13 - stagePos);

@@ -215,7 +215,9 @@ export function simSeason(career) {
   ppg = Math.max(0, round1(ppg));
 
   const teamStrength = team.rating + (ovr > 80 ? (ovr - 80) * 0.25 : 0);
-  const wins = clamp(Math.round(8.5 + (teamStrength - 78.5) * 0.25 + jitter(2.2)), 0, 16);
+  // record realistici e VARIABILI: stagioni da 15-16 vittorie (e bye) possibili ma non garantite
+  const wD = teamStrength - 80;
+  const wins = clamp(Math.round(8 + (wD > 0 ? wD * 0.32 : wD * 0.55) + jitter(2.8)), 0, 16);
   // realta' NFL: 14 squadre in postseason (7 per conference), niente play-in.
   // ~9 vittorie = taglio playoff, il miglior record di ogni conference = 1° seed e bye
   const rank = 1 + Math.max(0, Math.round((15 - wins) * 2.2));
@@ -252,7 +254,7 @@ export function simSeason(career) {
 // Record realistici: curva rating→vittorie ancorata per sport, jitter moderato
 // e deduplicazione (nessun record identico; nel NFL max 2 squadre per record,
 // come nella lega reale dove 32 squadre si contendono 18 record possibili).
-const STANDINGS_SHAPE = { lo: 1, hi: 15, jitterAmt: 1.2, maxPerRecord: 2 };
+const STANDINGS_SHAPE = { lo: 1, hi: 15, jitterAmt: 1.6, maxPerRecord: 2 };
 
 export function standingsAround(season) {
   const { lo, hi, jitterAmt, maxPerRecord } = STANDINGS_SHAPE;

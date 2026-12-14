@@ -86,6 +86,8 @@ function reducer(state, action) {
         daysInLeader: 0,
         leader: null,
         leaderIsPlayer: false,
+        fatigue: 0,
+        rivalFatigue: {},
       };
       return { ...state, raceId: action.raceId, raceState, screen: 'stage' };
     }
